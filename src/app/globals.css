@@ -1,0 +1,237 @@
+@import 'tailwindcss';
+
+/* ===========================================================================
+   IDENTIDADE VISUAL
+   As cores vêm da tabela `settings` e são injetadas como --brand-* no <html>
+   pelo layout do servidor. Os valores abaixo são só o fallback.
+   Trocar a paleta = editar /admin/configuracoes. Nada de código.
+   =========================================================================== */
+@theme {
+  --color-base: var(--brand-base, #0b0b0c);
+  --color-surface: var(--brand-surface, #15151a);
+  --color-accent: var(--brand-accent, #c9a227);
+  --color-wine: var(--brand-wine, #6b1f2a);
+  --color-ink: var(--brand-text, #f3efe6);
+
+  --font-display: var(--font-brand-display), 'Cormorant Garamond', Georgia, serif;
+  --font-body: var(--font-brand-body), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 0.25rem;
+}
+
+@layer base {
+  :root {
+    color-scheme: dark;
+    /* Camadas neutras derivadas, para não espalhar hex solto pelo código. */
+    --line: color-mix(in oklab, var(--color-ink) 12%, transparent);
+    --line-strong: color-mix(in oklab, var(--color-accent) 32%, transparent);
+    --muted: color-mix(in oklab, var(--color-ink) 62%, transparent);
+    --muted-soft: color-mix(in oklab, var(--color-ink) 44%, transparent);
+    --raised: color-mix(in oklab, var(--color-ink) 4%, var(--color-surface));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    /* Compensa o cabeçalho fixo na navegação por âncora das categorias. */
+    scroll-padding-top: 7.5rem;
+  }
+
+  body {
+    background-color: var(--color-base);
+    color: var(--color-ink);
+    font-family: var(--font-body);
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  .font-display {
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--color-accent) 30%, transparent);
+    color: var(--color-ink);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+    color: inherit;
+  }
+
+  /* Barra de rolagem discreta, no tom da marca. */
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: color-mix(in oklab, var(--color-accent) 40%, transparent) transparent;
+  }
+  *::-webkit-scrollbar {
+    width: 9px;
+    height: 9px;
+  }
+  *::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--color-accent) 34%, transparent);
+    border-radius: 999px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+}
+
+/* ===========================================================================
+   UTILITÁRIOS DA MARCA
+   =========================================================================== */
+@utility text-muted {
+  color: var(--muted);
+}
+
+@utility text-muted-soft {
+  color: var(--muted-soft);
+}
+
+@utility border-hairline {
+  border-color: var(--line);
+}
+
+@utility surface-panel {
+  background-color: var(--color-surface);
+  border: 1px solid var(--line);
+}
+
+/* Filete dourado: usado para separar seções sem peso visual. */
+@utility rule-gold {
+  height: 1px;
+  background-image: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--color-accent) 55%, transparent),
+    transparent
+  );
+}
+
+/* Letra espaçada em maiúsculas — o "kicker" acima dos títulos. */
+@utility eyebrow {
+  font-family: var(--font-body);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* ===========================================================================
+   SCROLL REVEAL
+   O componente <Reveal> marca o elemento com data-reveal e, ao entrar na
+   viewport, adiciona data-revealed. O atraso escalonado vem de --reveal-delay.
+   =========================================================================== */
+[data-reveal] {
+  opacity: 0;
+  transform: translate3d(0, 18px, 0);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+
+[data-reveal][data-revealed='true'] {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+  .animate-pour,
+  .animate-pulse-ring {
+    animation: none !important;
+  }
+}
+
+/* Brilho lento atrás do hero, imitando luz sobre garrafa. */
+@keyframes pour {
+  0%,
+  100% {
+    opacity: 0.35;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  50% {
+    opacity: 0.6;
+    transform: translate3d(0, -12px, 0) scale(1.04);
+  }
+}
+
+.animate-pour {
+  animation: pour 11s ease-in-out infinite;
+}
+
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 45%, transparent);
+  }
+  70% {
+    box-shadow: 0 0 0 12px transparent;
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 1.8s ease-out infinite;
+}
+
+/* Navegação de categorias: esconde a barra sem perder o arraste no mobile. */
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===========================================================================
+   IMPRESSÃO — comprovante de pedido do painel
+   =========================================================================== */
+@media print {
+  @page {
+    margin: 10mm;
+  }
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-sheet {
+    background: #fff !important;
+    color: #000 !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    max-width: none !important;
+    padding: 0 !important;
+  }
+  .print-sheet * {
+    color: #000 !important;
+    border-color: #999 !important;
+  }
+}
