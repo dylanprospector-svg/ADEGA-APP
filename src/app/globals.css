@@ -400,6 +400,42 @@
   animation: sheen-sweep 800ms var(--ease-out-expo);
 }
 
+/* ---------------------------------------------------------------------------
+   INDICADOR DE SITUAÇÃO
+   Ponto "ao vivo" da loja aberta: um halo que se expande e some, com o miolo
+   respirando junto. O halo herda a cor do próprio ponto (currentColor), em vez
+   da cor de destaque — senão o pulso verde sairia carmim e sumiria no fundo.
+   --------------------------------------------------------------------------- */
+@keyframes status-halo {
+  0% {
+    transform: scale(1);
+    opacity: 0.65;
+  }
+  70%,
+  100% {
+    transform: scale(2.8);
+    opacity: 0;
+  }
+}
+
+@keyframes status-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.22);
+  }
+}
+
+.status-halo {
+  animation: status-halo 1.9s var(--ease-out-expo) infinite;
+}
+
+.status-core {
+  animation: status-breathe 1.9s var(--ease-in-out-soft) infinite;
+}
+
 /* Pulso de anel — etapa atual do pedido. */
 @keyframes pulse-ring {
   0% {
@@ -568,8 +604,15 @@
   .animate-cart-bump,
   .animate-pulse-ring,
   .animate-scroll-cue,
+  .status-halo,
+  .status-core,
   .marquee-track {
     animation: none !important;
+  }
+
+  /* Sem o pulso, o halo viraria um disco parado por cima do ponto. */
+  .status-halo {
+    display: none;
   }
 
   .sheen::before {

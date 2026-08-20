@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
+import { StatusDot } from './StatusDot';
 import { useCart } from './CartProvider';
 import { cn } from './ui';
 
@@ -97,16 +98,11 @@ export function SiteHeader({
         <span
           className={cn(
             'ml-auto hidden items-center gap-2 rounded-pill px-3.5 py-2 text-xs font-bold md:ml-3 md:inline-flex',
-            isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/8 text-ink/55',
+            isOpen ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-ink/8 text-ink/55',
           )}
           title={statusLabel}
         >
-          <span
-            className={cn(
-              'size-2 rounded-full',
-              isOpen ? 'animate-pulse-ring bg-emerald-500' : 'bg-ink/30',
-            )}
-          />
+          <StatusDot active={isOpen} size="sm" />
           {statusLabel}
         </span>
 
@@ -153,7 +149,7 @@ export function SiteHeader({
           <p
             className={cn(
               'mx-4 mt-2 inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-bold',
-              isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/8 text-ink/55',
+              isOpen ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-ink/8 text-ink/55',
             )}
           >
             {statusLabel}

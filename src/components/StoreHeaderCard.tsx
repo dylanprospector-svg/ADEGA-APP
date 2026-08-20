@@ -2,6 +2,7 @@ import { Bike, Clock, MapPin, Phone, Star, Timer } from 'lucide-react';
 import Image from 'next/image';
 import { money } from '@/lib/format';
 import type { Settings } from '@/lib/types';
+import { StatusDot } from './StatusDot';
 import { cn } from './ui';
 
 function InstagramGlyph({ size = 15 }: { size?: number }) {
@@ -112,12 +113,7 @@ export function StoreHeaderCard({
                 isOpen ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-ink/8 text-ink/60',
               )}
             >
-              <span
-                className={cn(
-                  'size-2 rounded-full',
-                  isOpen ? 'animate-pulse-ring bg-emerald-500' : 'bg-ink/30',
-                )}
-              />
+              <StatusDot active={isOpen} />
               <Clock size={13} strokeWidth={2.5} />
               {statusLabel}
             </span>

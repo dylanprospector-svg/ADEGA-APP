@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { HeroAsset } from '@/lib/hero-asset';
 import { money } from '@/lib/format';
 import { LineMask, Magnetic } from './motion';
+import { StatusDot } from './StatusDot';
 import { buttonClass, cn } from './ui';
 
 /**
@@ -155,15 +156,10 @@ export function Hero({
             <span
               className={cn(
                 'inline-flex items-center gap-2 rounded-pill px-4 py-2.5 text-sm font-semibold',
-                isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/8 text-ink/60',
+                isOpen ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300' : 'bg-ink/8 text-ink/60',
               )}
             >
-              <span
-                className={cn(
-                  'size-2 rounded-full',
-                  isOpen ? 'animate-pulse-ring bg-emerald-500' : 'bg-ink/30',
-                )}
-              />
+              <StatusDot active={isOpen} />
               <Clock size={14} strokeWidth={2.5} />
               {statusLabel}
             </span>
