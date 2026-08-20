@@ -35,3 +35,13 @@ export function getHeroAsset(): HeroAsset {
 
   return { kind: 'illustration' };
 }
+
+/**
+ * Converte a URL enviada pelo painel em mídia de capa.
+ * Vercel serve /public somente leitura, então em produção a capa precisa vir
+ * do Storage — este é o caminho principal; o arquivo em /public é fallback
+ * para desenvolvimento.
+ */
+export function heroAssetFromUrl(url: string): HeroAsset {
+  return /\.(mp4|webm)(\?|#|$)/i.test(url) ? { kind: 'video', src: url } : { kind: 'image', src: url };
+}

@@ -813,6 +813,7 @@ export async function saveSettings(formData: FormData): Promise<ActionResult> {
     store_name: storeName.slice(0, 90),
     store_tagline: textField(formData, 'store_tagline', 120) ?? 'Adega',
     logo_url: textField(formData, 'logo_url', 600),
+    hero_media_url: textField(formData, 'hero_media_url', 600),
     ...colors,
     whatsapp_number: whatsapp,
     instagram_handle: textField(formData, 'instagram_handle', 60),
@@ -1127,4 +1128,70 @@ export async function createManualOrder(input: PdvInput): Promise<PdvResult> {
   revalidatePath('/admin/pedidos');
 
   return { ok: true, code: orderCode, orderId };
+}
+
+/* ========================================================================= */
+/* UPLOAD DE IMAGENS                                                          */
+/* ========================================================================= */
+
+export type UploadResult = { ok: true; url: string } | { ok: false; error: string };
+
+const MAX_UPLOAD_BYTES = 6 * 1024 * 1024;
+const ALLOWED_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/avif', 'image/gif'];
+const EXTENSION: Record<string, string> = {
+  'image/jpeg': 'jpg',
+  'image/png': 'png',
+  'image/webp': 'webp',
+  'image/avif': 'avif',
+  'image/gif': 'gif',
+};
+
+/**
+ * Envia uma imagem do computador para o Storage do Supabase e devolve a URL
+ * pública. O bucket `produtos` é público para leitura, e a escrita só acontece
+ * aqui — atrás do login do painel, com a service role.
+ *
+ * O nome do arquivo é sorteado: dois envios com o mesmo nome de origem não se
+ * sobrescrevem, e o nome original não vira URL pública.
+ */
+export async function uploadImage(formData: FormData): Promise<UploadResult> {
+  await requireSession();
+
+  const client = supabaseAdmin();
+  if (!client) return { ok: false, error: NOT_CONFIGURED_MESSAGE };
+
+  const file = formData.get('file');
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: 'Nenhuma imagem selecionada.' };
+  }
+
+  if (!ALLOWED_TYPES.includes(file.type)) {
+    return { ok: false, error: 'Formato não aceito. Use JPG, PNG, WEBP, AVIF ou GIF.' };
+  }
+
+  if (file.size > MAX_UPLOAD_BYTES) {
+    const mb = (file.size / 1024 / 1024).toFixed(1).replace('.', ',');
+    return { ok: false, error: `Imagem de ${mb} MB. O limite é 6 MB — reduza antes de enviar.` };
+  }
+
+  // Pastas separadas para a vitrine e para a marca, facilitando a limpeza.
+  const rawFolder = String(formData.get('folder') ?? 'produtos');
+  const folder = ['produtos', 'marca'].includes(rawFolder) ? rawFolder : 'produtos';
+  const path = `${folder}/${crypto.randomUUID()}.${EXTENSION[file.type] ?? 'jpg'}`;
+
+  const { error } = await client.storage
+    .from('produtos')
+    .upload(path, file, { contentType: file.type, cacheControl: '31536000', upsert: false });
+
+  if (error) {
+    return {
+      ok: false,
+      error: error.message.includes('Bucket not found')
+        ? 'O bucket "produtos" não existe. Rode supabase/schema.sql novamente no Supabase.'
+        : 'Não foi possível enviar a imagem. Tente novamente.',
+    };
+  }
+
+  const { data } = client.storage.from('produtos').getPublicUrl(path);
+  return { ok: true, url: data.publicUrl };
 }

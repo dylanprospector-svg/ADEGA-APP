@@ -60,10 +60,10 @@ function fieldsFor(categories: Category[], editing: boolean): FieldSpec[] {
     },
     {
       name: 'image_url',
-      label: 'URL da foto',
-      type: 'url',
+      label: 'Foto do produto',
+      type: 'image',
       full: true,
-      hint: 'Cole o link público da imagem. Sem foto, o site desenha uma garrafa ilustrada.',
+      hint: 'JPG, PNG ou WEBP até 6 MB. Sem foto, o site desenha uma garrafa ilustrada.',
     },
     {
       name: 'stock',

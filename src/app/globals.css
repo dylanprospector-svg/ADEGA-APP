@@ -26,9 +26,20 @@
   --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
+/**
+ * Variante `dark:`, acionada pelo atributo que o layout escreve no <html>
+ * conforme a luminância da cor de fundo escolhida no painel. Não é um
+ * seletor do sistema operacional: quem manda é a paleta da loja.
+ */
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @layer base {
   :root {
     color-scheme: light;
+
+    /* Véu dos modais: sempre escuro, nos dois temas. Usar a cor do texto aqui
+       deixaria a cortina branca quando o tema fosse escuro. */
+    --scrim: rgb(12 8 10 / 0.5);
 
     /* Camadas derivadas — nenhum hex solto espalhado pelo código. */
     --line: color-mix(in oklab, var(--color-ink) 12%, transparent);
@@ -45,6 +56,22 @@
       0 20px 44px -20px color-mix(in oklab, var(--color-wine) 38%, transparent),
       0 5px 14px -8px color-mix(in oklab, var(--color-wine) 20%, transparent);
     --shadow-glow: 0 16px 36px -14px var(--halo);
+  }
+
+  /* Ajustes que o tema escuro exige: sombra colorida some sobre fundo escuro,
+     e as bordas precisam de mais presença para separar as camadas. */
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    --scrim: rgb(0 0 0 / 0.68);
+    --line: color-mix(in oklab, var(--color-ink) 16%, transparent);
+    --line-soft: color-mix(in oklab, var(--color-ink) 10%, transparent);
+    --field: color-mix(in oklab, var(--color-ink) 7%, var(--color-surface));
+
+    --shadow-soft: 0 2px 10px -3px rgb(0 0 0 / 0.55);
+    --shadow-lift:
+      0 20px 44px -20px rgb(0 0 0 / 0.8),
+      0 5px 14px -8px rgb(0 0 0 / 0.55);
   }
 
   html {
@@ -149,6 +176,11 @@
 /* Fundo de campo de formulário. */
 @utility bg-field {
   background-color: var(--field);
+}
+
+/* Véu dos modais e gavetas. */
+@utility bg-scrim {
+  background-color: var(--scrim);
 }
 
 /* Etiqueta em maiúsculas acima dos títulos. */

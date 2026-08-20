@@ -221,7 +221,7 @@ export function AdminShell({
       {/* --- Gaveta de navegação (mobile) --------------------------------- */}
       {menuOpen ? (
         <div className="fixed inset-0 z-90 lg:hidden">
-          <div className="absolute inset-0 bg-ink/45" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-0 bg-scrim" onClick={() => setMenuOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-hairline bg-surface">
             <div className="flex items-center justify-between gap-3 border-b border-hairline p-4">
               <Logo storeName={storeName} logoUrl={logoUrl} size="sm" showTagline={false} />

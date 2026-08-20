@@ -69,12 +69,14 @@ create table if not exists public.settings (
   store_name          text not null default 'SEM NOME',
   store_tagline       text not null default 'Adega, vinhos e destilados',
   logo_url            text,
+  -- Imagem ou video de capa da home, enviado pelo painel.
+  hero_media_url      text,
   -- Identidade visual: alterada pelo painel, aplicada como CSS variables.
-  color_base          text not null default '#FDF7F3',
-  color_surface       text not null default '#FFFFFF',
-  color_accent        text not null default '#D6103F',
-  color_wine          text not null default '#5B2333',
-  color_text          text not null default '#241318',
+  color_base          text not null default '#141216',
+  color_surface       text not null default '#1E1B21',
+  color_accent        text not null default '#FF4D6D',
+  color_wine          text not null default '#7A1E33',
+  color_text          text not null default '#F2EEF2',
   -- Contato / integrações
   whatsapp_number     text not null default '5500000000000',
   instagram_handle    text,
@@ -107,6 +109,9 @@ create table if not exists public.settings (
 );
 
 insert into public.settings (id) values (1) on conflict (id) do nothing;
+
+-- Instalacoes anteriores a esta coluna.
+alter table public.settings add column if not exists hero_media_url text;
 
 drop trigger if exists settings_touch on public.settings;
 create trigger settings_touch before update on public.settings

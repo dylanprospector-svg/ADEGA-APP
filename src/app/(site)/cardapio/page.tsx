@@ -1,9 +1,12 @@
+import { AlertTriangle } from 'lucide-react';
 import type { Metadata } from 'next';
 import { MenuBrowser } from '@/components/MenuBrowser';
+import { StoreHeaderCard } from '@/components/StoreHeaderCard';
 import { Notice } from '@/components/ui';
-import { AlertTriangle } from 'lucide-react';
 import { getCatalog } from '@/lib/catalog';
+import { getActiveNeighborhoods } from '@/lib/delivery';
 import { storeStatus } from '@/lib/hours';
+import { getApprovedReviews } from '@/lib/reviews';
 import { getSettings } from '@/lib/settings';
 
 export const metadata: Metadata = {
@@ -18,35 +21,51 @@ export const metadata: Metadata = {
 export const dynamic = 'force-dynamic';
 
 export default async function MenuPage() {
-  const [settings, catalog] = await Promise.all([getSettings(), getCatalog()]);
+  const [settings, catalog, neighborhoods, reviews] = await Promise.all([
+    getSettings(),
+    getCatalog(),
+    getActiveNeighborhoods(),
+    getApprovedReviews(50),
+  ]);
+
   const status = storeStatus(settings);
 
+  // O cabeçalho mostra a condição mais barata e mais rápida entre os bairros
+  // atendidos; sem bairros cadastrados, vale a taxa padrão.
+  const minDeliveryFee =
+    neighborhoods.length > 0
+      ? Math.min(...neighborhoods.map((n) => n.delivery_fee))
+      : settings.default_delivery_fee;
+
+  const minEta =
+    neighborhoods.length > 0 ? Math.min(...neighborhoods.map((n) => n.eta_minutes)) : null;
+
   return (
-    <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
-      <header className="mb-8">
-        <p className="eyebrow-pill">Cardápio</p>
-        <h1 className="mt-4 font-display text-4xl leading-tight text-balance sm:text-5xl">
-          Nossa seleção completa
-        </h1>
-        <div className="rule-accent mt-6 w-24" />
-        <p className="mt-6 max-w-2xl text-sm leading-relaxed text-muted sm:text-base">
-          Todos os rótulos com origem, uva, teor alcoólico e sugestão de harmonização. Preço e
-          disponibilidade atualizados conforme o estoque da loja.
-        </p>
-      </header>
+    <div className="pb-24">
+      <StoreHeaderCard
+        settings={settings}
+        statusLabel={status.label}
+        isOpen={status.isOpen}
+        rating={reviews.average}
+        reviewCount={reviews.total}
+        minDeliveryFee={minDeliveryFee}
+        minEta={minEta}
+      />
 
-      {!status.isOpen ? (
-        <Notice
-          tone="warning"
-          icon={<AlertTriangle size={17} strokeWidth={1.5} />}
-          className="mb-6"
-        >
-          {settings.closed_message} Você pode montar o pedido agora — ele será atendido na
-          reabertura.
-        </Notice>
-      ) : null}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
+        {!status.isOpen ? (
+          <Notice
+            tone="warning"
+            icon={<AlertTriangle size={17} strokeWidth={2.25} />}
+            className="mt-8"
+          >
+            {settings.closed_message} Você pode montar o pedido agora — ele será atendido na
+            reabertura.
+          </Notice>
+        ) : null}
 
-      <MenuBrowser catalog={catalog} />
+        <MenuBrowser catalog={catalog} />
+      </div>
     </div>
   );
 }

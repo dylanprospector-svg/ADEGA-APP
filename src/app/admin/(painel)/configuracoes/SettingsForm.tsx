@@ -3,6 +3,7 @@
 import { Palette, Save, Store } from 'lucide-react';
 import { useState, useTransition } from 'react';
 import { saveSettings } from '@/app/admin/(painel)/actions';
+import { ImageUpload } from '@/components/admin/ImageUpload';
 import { Logo } from '@/components/Logo';
 import {
   Button,
@@ -18,11 +19,63 @@ import {
 import { WEEKDAY_NAMES } from '@/lib/brand';
 import type { Settings } from '@/lib/types';
 
+/**
+ * Paletas prontas. Trocar o fundo sozinho quebra o contraste: o destaque
+ * precisa clarear sobre fundo escuro e escurecer sobre fundo claro. Cada
+ * conjunto aqui já foi conferido contra a WCAG AA.
+ */
+const PRESETS = [
+  {
+    name: 'Grafite quente',
+    hint: 'Escuro e sóbrio',
+    colors: {
+      color_base: '#141216',
+      color_surface: '#1E1B21',
+      color_accent: '#FF4D6D',
+      color_wine: '#7A1E33',
+      color_text: '#F2EEF2',
+    },
+  },
+  {
+    name: 'Vinho profundo',
+    hint: 'Escuro e encorpado',
+    colors: {
+      color_base: '#1A1013',
+      color_surface: '#241619',
+      color_accent: '#FF4D6D',
+      color_wine: '#7A1E33',
+      color_text: '#F7EDEA',
+    },
+  },
+  {
+    name: 'Expresso suave',
+    hint: 'Escuro e acolhedor',
+    colors: {
+      color_base: '#251C1E',
+      color_surface: '#302426',
+      color_accent: '#FF5C7A',
+      color_wine: '#8C2740',
+      color_text: '#F7EFEC',
+    },
+  },
+  {
+    name: 'Creme claro',
+    hint: 'Claro e caloroso',
+    colors: {
+      color_base: '#FDF7F3',
+      color_surface: '#FFFFFF',
+      color_accent: '#D6103F',
+      color_wine: '#5B2333',
+      color_text: '#241318',
+    },
+  },
+] as const;
+
 const COLOR_FIELDS = [
-  { name: 'color_base', label: 'Fundo', hint: 'Base escura de todo o site.' },
+  { name: 'color_base', label: 'Fundo', hint: 'Base de todo o site. Define se o tema é claro ou escuro.' },
   { name: 'color_surface', label: 'Superfície', hint: 'Cartões, painéis e menus.' },
-  { name: 'color_accent', label: 'Destaque', hint: 'Dourado da marca: botões e preços.' },
-  { name: 'color_wine', label: 'Apoio', hint: 'Bordô usado em avisos e selos.' },
+  { name: 'color_accent', label: 'Destaque', hint: 'Cor da marca: botões, preços e ícones.' },
+  { name: 'color_wine', label: 'Apoio', hint: 'Bordô do rodapé e dos blocos de destaque.' },
   { name: 'color_text', label: 'Texto', hint: 'Cor principal da tipografia.' },
 ] as const;
 
@@ -73,6 +126,11 @@ export function SettingsForm({ settings }: { settings: Settings }) {
     setPreview((current) => ({ ...current, [key]: value }));
   }
 
+  /** Aplica as cinco cores de uma vez. Ainda precisa salvar para valer. */
+  function applyPreset(colors: (typeof PRESETS)[number]['colors']) {
+    setPreview((current) => ({ ...current, ...colors }));
+  }
+
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setFeedback(null);
@@ -121,20 +179,27 @@ export function SettingsForm({ settings }: { settings: Settings }) {
             />
           </Field>
 
-          <Field
-            label="URL do logo"
-            className="sm:col-span-2"
-            hint="Em branco, o site desenha um monograma com a inicial do nome."
-          >
-            <Input
+          <div className="sm:col-span-2">
+            <ImageUpload
               name="logo_url"
-              type="url"
-              maxLength={600}
-              value={preview.logo_url}
-              onChange={(event) => patch('logo_url', event.target.value)}
-              placeholder="https://..."
+              folder="marca"
+              aspect="logo"
+              label="Logo da loja"
+              defaultValue={settings.logo_url}
+              hint="Quadrada fica melhor. Em branco, o site desenha um monograma com a inicial do nome."
             />
-          </Field>
+          </div>
+
+          <div className="sm:col-span-2">
+            <ImageUpload
+              name="hero_media_url"
+              folder="marca"
+              aspect="wide"
+              label="Imagem de capa (banner)"
+              defaultValue={settings.hero_media_url}
+              hint="Aparece no topo da página inicial e do cardápio. Deitada, a partir de 1200px de largura. Em branco, o site usa as garrafas ilustradas."
+            />
+          </div>
         </div>
       </SectionCard>
 
@@ -144,6 +209,46 @@ export function SettingsForm({ settings }: { settings: Settings }) {
         title="Cores da marca"
         description="Aplicadas em todo o site como variáveis de CSS. Nenhuma alteração de código é necessária."
       >
+        <div className="mb-7">
+          <p className="mb-3 text-xs font-bold tracking-wide text-ink/75 uppercase">
+            Paletas prontas
+          </p>
+          <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+            {PRESETS.map((preset) => {
+              const active = preset.colors.color_base.toLowerCase() === preview.color_base.toLowerCase();
+              return (
+                <button
+                  key={preset.name}
+                  type="button"
+                  onClick={() => applyPreset(preset.colors)}
+                  className={cn(
+                    'rounded-card border-2 p-3 text-left transition-all duration-300 ease-[var(--ease-out-back)] hover:scale-[1.03]',
+                    active ? 'border-accent' : 'border-hairline hover:border-accent/45',
+                  )}
+                >
+                  <span className="flex gap-1">
+                    {[
+                      preset.colors.color_base,
+                      preset.colors.color_surface,
+                      preset.colors.color_accent,
+                      preset.colors.color_wine,
+                      preset.colors.color_text,
+                    ].map((hex) => (
+                      <span
+                        key={hex}
+                        className="size-6 rounded-md border border-black/10"
+                        style={{ backgroundColor: hex }}
+                      />
+                    ))}
+                  </span>
+                  <span className="mt-2.5 block text-sm font-bold text-ink">{preset.name}</span>
+                  <span className="block text-xs text-muted-soft">{preset.hint}</span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {COLOR_FIELDS.map((field) => (
             <Field key={field.name} label={field.label} hint={field.hint} required>

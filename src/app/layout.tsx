@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
+import { isDarkColor } from '@/lib/color';
 import { getSettings } from '@/lib/settings';
 import './globals.css';
 
@@ -43,7 +44,6 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#FDF7F3',
   width: 'device-width',
   initialScale: 1,
 };
@@ -60,8 +60,17 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     '--brand-text': settings.color_text,
   } as React.CSSProperties;
 
+  // O tema segue a cor de fundo escolhida no painel. Bordas, sombras, chips de
+  // status e o color-scheme nativo se ajustam a partir deste atributo.
+  const theme = isDarkColor(settings.color_base) ? 'dark' : 'light';
+
   return (
-    <html lang="pt-BR" className={`${display.variable} ${body.variable}`} style={brandVars}>
+    <html
+      lang="pt-BR"
+      data-theme={theme}
+      className={`${display.variable} ${body.variable}`}
+      style={brandVars}
+    >
       <body className="min-h-dvh bg-base text-ink antialiased">{children}</body>
     </html>
   );

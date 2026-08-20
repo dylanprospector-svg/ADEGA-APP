@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from 'react';
 import { Modal } from '@/components/Modal';
+import { ImageUpload } from './ImageUpload';
 import { Button, Field, Input, Notice, Select, Textarea, Toggle, cn } from '@/components/ui';
 import type { ActionResult } from '@/app/admin/(painel)/actions';
 
@@ -18,7 +19,8 @@ export type FieldSpec = {
     | 'date'
     | 'datetime'
     | 'color'
-    | 'url';
+    | 'url'
+    | 'image';
   required?: boolean;
   hint?: string;
   placeholder?: string;
@@ -125,6 +127,19 @@ export function EntityFormModal({
             }
 
             const value = inputValue(spec, raw);
+
+            if (spec.type === 'image') {
+              return (
+                <div key={spec.name} className={cn(wrapper)}>
+                  <ImageUpload
+                    name={spec.name}
+                    defaultValue={value}
+                    label={spec.label}
+                    hint={spec.hint}
+                  />
+                </div>
+              );
+            }
 
             return (
               <Field

@@ -35,7 +35,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
   const year = new Date().getFullYear();
 
   return (
-    <footer id="visite" className="relative mt-6 overflow-hidden bg-wine text-surface">
+    <footer id="visite" className="relative mt-6 overflow-hidden bg-wine text-white">
       <span
         aria-hidden="true"
         className="blob animate-blob-slow top-[-40%] left-[-5%] size-[28rem] bg-accent/40"
@@ -45,7 +45,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
         <div className="grid gap-12 md:grid-cols-[1.3fr_1fr_1fr]">
           <div>
             {/* Sobre o bordô, a marca inverte para branco. */}
-            <span className="[&_.bg-accent]:bg-surface [&_.bg-accent]:text-wine [&_.text-accent]:text-white/70 [&_.text-ink]:text-surface">
+            <span className="[&_.bg-accent]:bg-white [&_.bg-accent]:text-wine [&_.text-accent]:text-white/70 [&_.text-ink]:text-white">
               <Logo
                 storeName={settings.store_name}
                 tagline={settings.store_tagline}
@@ -74,7 +74,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
                   href={`https://wa.me/${whatsappDigits}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-3 text-white/80 transition-colors hover:text-surface"
+                  className="group flex items-center gap-3 text-white/80 transition-colors hover:text-white"
                 >
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/12 transition-transform duration-300 ease-[var(--ease-out-back)] group-hover:scale-110">
                     <Phone size={15} strokeWidth={2.25} />
@@ -88,7 +88,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
                   href={`https://instagram.com/${settings.instagram_handle.replace('@', '')}`}
                   target="_blank"
                   rel="noreferrer"
-                  className="group flex items-center gap-3 text-white/80 transition-colors hover:text-surface"
+                  className="group flex items-center gap-3 text-white/80 transition-colors hover:text-white"
                 >
                   <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-white/12 transition-transform duration-300 ease-[var(--ease-out-back)] group-hover:scale-110">
                     <InstagramGlyph size={15} />
@@ -107,7 +107,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
               {hours.map((entry) => (
                 <li key={entry.day} className="flex justify-between gap-3 text-white/70">
                   <span>{entry.day}</span>
-                  <span className="font-semibold text-surface tabular-nums">{entry.hours}</span>
+                  <span className="font-semibold text-white tabular-nums">{entry.hours}</span>
                 </li>
               ))}
             </ul>
@@ -121,7 +121,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
               <li>
                 <Link
                   href="/cardapio"
-                  className="text-white/70 transition-colors hover:text-surface"
+                  className="text-white/70 transition-colors hover:text-white"
                 >
                   Cardápio completo
                 </Link>
@@ -130,7 +130,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
                 <li>
                   <Link
                     href="/encomendas"
-                    className="text-white/70 transition-colors hover:text-surface"
+                    className="text-white/70 transition-colors hover:text-white"
                   >
                     Encomendas e atacado
                   </Link>
@@ -139,7 +139,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
               <li>
                 <Link
                   href="/#avaliacoes"
-                  className="text-white/70 transition-colors hover:text-surface"
+                  className="text-white/70 transition-colors hover:text-white"
                 >
                   Avaliações de clientes
                 </Link>
@@ -147,7 +147,7 @@ export function SiteFooter({ settings }: { settings: Settings }) {
               <li>
                 <Link
                   href="/admin/login"
-                  className="text-white/45 transition-colors hover:text-surface"
+                  className="text-white/45 transition-colors hover:text-white"
                 >
                   Acesso da equipe
                 </Link>
@@ -158,11 +158,11 @@ export function SiteFooter({ settings }: { settings: Settings }) {
 
         {/* Consumo responsável — obrigatório e sempre visível. */}
         <div className="mt-14 flex items-start gap-4 rounded-card bg-white/10 px-5 py-5">
-          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-surface">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-accent text-white">
             <ShieldAlert size={19} strokeWidth={2.25} />
           </span>
           <p className="text-sm leading-relaxed text-white/85">
-            <strong className="font-bold text-surface">{settings.responsible_notice}</strong>{' '}
+            <strong className="font-bold text-white">{settings.responsible_notice}</strong>{' '}
             <span className="text-white/65">
               A entrega é feita somente a maiores de 18 anos, mediante apresentação de documento de
               identificação com foto. Se beber, não dirija.

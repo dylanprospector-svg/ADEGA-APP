@@ -29,6 +29,7 @@ export type Settings = {
   store_name: string;
   store_tagline: string;
   logo_url: string | null;
+  hero_media_url: string | null;
   color_base: string;
   color_surface: string;
   color_accent: string;

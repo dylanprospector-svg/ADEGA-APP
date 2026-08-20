@@ -17,20 +17,21 @@ import { stagger } from '@/lib/motion';
 import { foldAccents } from '@/lib/text';
 import type { CatalogCategory, CatalogProduct } from '@/lib/types';
 import { useCart } from './CartProvider';
-import { ProductCard } from './ProductCard';
 import { ProductModal } from './ProductModal';
+import { ProductRow } from './ProductRow';
+import { PromoRail } from './PromoRail';
 import { Reveal } from './Reveal';
 import { EmptyState, Input, cn } from './ui';
 
 /** Ícones disponíveis para categorias (campo `icon` da tabela categories). */
 const CATEGORY_ICONS: Record<string, LucideIcon> = {
-  Wine: Wine,
-  Beer: Beer,
-  Martini: Martini,
-  GlassWater: GlassWater,
-  Grape: Grape,
-  Gift: Gift,
-  Package: Package,
+  Wine,
+  Beer,
+  Martini,
+  GlassWater,
+  Grape,
+  Gift,
+  Package,
 };
 
 function matches(product: CatalogProduct, query: string): boolean {
@@ -62,6 +63,16 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
       .filter((product) => matches(product, query));
   }, [catalog, query, searching]);
 
+  /** Rótulos com preço reduzido, para a tira de promoções. */
+  const promos = useMemo(
+    () =>
+      catalog
+        .flatMap((category) => category.products)
+        .filter((product) => product.in_stock && product.list_price != null)
+        .slice(0, 6),
+    [catalog],
+  );
+
   // Scroll spy: destaca a categoria visível na navegação por âncora.
   useEffect(() => {
     if (searching || catalog.length === 0) return;
@@ -79,7 +90,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
           .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)[0];
         if (visible) setActiveSlug(visible.target.id.replace('categoria-', ''));
       },
-      // A faixa estreita no topo evita que a seção seguinte "roube" o destaque.
+      // A faixa estreita no topo evita que a seção seguinte roube o destaque.
       { rootMargin: '-30% 0px -60% 0px', threshold: 0 },
     );
 
@@ -110,7 +121,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
   if (catalog.length === 0) {
     return (
       <EmptyState
-        icon={<Wine size={30} strokeWidth={1.25} />}
+        icon={<Wine size={30} strokeWidth={2} />}
         title="Cardápio em preparação"
         description="Nenhum produto disponível neste momento. Cadastre produtos no painel administrativo para que apareçam aqui."
       />
@@ -119,9 +130,13 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
 
   return (
     <>
-      {/* Busca + navegação de categorias, fixas abaixo do cabeçalho. */}
-      <div className="sticky top-16 z-40 -mx-4 bg-base/88 px-4 py-4 backdrop-blur-xl sm:top-20 sm:-mx-6 sm:px-6">
-        <div className="relative mx-auto max-w-lg">
+      {!searching ? (
+        <PromoRail products={promos} onSelect={setSelected} onQuickAdd={quickAdd} />
+      ) : null}
+
+      {/* --- Busca e categorias, fixas abaixo do cabeçalho ------------------ */}
+      <div className="sticky top-16 z-40 -mx-4 mt-8 bg-base/90 px-4 py-4 backdrop-blur-xl sm:top-20 sm:-mx-6 sm:px-6">
+        <div className="relative mx-auto max-w-2xl">
           <Search
             size={17}
             strokeWidth={2.25}
@@ -131,7 +146,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Buscar por rótulo, uva, país ou harmonização"
+            placeholder="Buscar no cardápio"
             aria-label="Buscar no cardápio"
             className="rounded-pill bg-surface pl-11 shadow-soft"
           />
@@ -150,7 +165,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
         {!searching ? (
           <div
             ref={navRef}
-            className="no-scrollbar mx-auto mt-4 flex w-fit max-w-full gap-2 overflow-x-auto pb-1"
+            className="no-scrollbar mx-auto mt-3.5 flex w-fit max-w-full gap-2 overflow-x-auto pb-1"
             role="navigation"
             aria-label="Categorias"
           >
@@ -179,9 +194,10 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
         ) : null}
       </div>
 
+      {/* --- Resultados da busca ------------------------------------------- */}
       {searching ? (
-        <section className="mt-8">
-          <p className="eyebrow mb-5">
+        <section className="mt-6">
+          <p className="mb-4 text-sm font-bold text-muted">
             {results.length === 0
               ? 'Nenhum resultado'
               : `${results.length} ${results.length === 1 ? 'resultado' : 'resultados'} para "${query.trim()}"`}
@@ -189,14 +205,14 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
 
           {results.length === 0 ? (
             <EmptyState
-              icon={<Search size={28} strokeWidth={1.25} />}
+              icon={<Search size={28} strokeWidth={2} />}
               title="Não encontramos esse rótulo"
               description="Tente buscar pela uva, pelo país de origem ou pelo tipo de bebida."
             />
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 lg:grid-cols-2">
               {results.map((product) => (
-                <ProductCard
+                <ProductRow
                   key={product.id}
                   product={product}
                   onSelect={setSelected}
@@ -207,37 +223,35 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
           )}
         </section>
       ) : (
-        <div className="space-y-16 pt-12">
+        /* --- Cardápio por categoria -------------------------------------- */
+        <div className="mt-4 space-y-10">
           {catalog.map((category) => {
-            const Icon = category.icon ? CATEGORY_ICONS[category.icon] : undefined;
+            const Icon = category.icon ? CATEGORY_ICONS[category.icon] : Wine;
+
             return (
               <section key={category.id} id={`categoria-${category.slug}`} className="scroll-mt-44">
-                <Reveal variant="up">
-                  <header className="mb-7">
-                    <div className="flex items-center gap-3">
-                      {Icon ? (
-                        <Icon size={19} strokeWidth={1.25} className="shrink-0 text-accent" />
-                      ) : null}
-                      <h2 className="font-display text-2xl leading-none sm:text-3xl">
-                        {category.name}
-                      </h2>
-                      <span className="text-xs text-muted-soft tabular-nums">
-                        {category.products.length}
-                      </span>
-                    </div>
-                    {category.description ? (
-                      <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-muted">
-                        {category.description}
-                      </p>
-                    ) : null}
-                    <div className="rule-accent mt-5" />
-                  </header>
-                </Reveal>
+                <header className="mb-4 flex items-center gap-2.5">
+                  <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-accent/12 text-accent">
+                    <Icon size={17} strokeWidth={2.5} />
+                  </span>
+                  <h2 className="font-display text-xl leading-none font-bold sm:text-2xl">
+                    {category.name}
+                  </h2>
+                  <span className="rounded-pill bg-ink/8 px-2.5 py-1 text-[0.6875rem] font-bold text-muted-soft">
+                    {category.products.length}
+                  </span>
+                </header>
 
-                <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {category.description ? (
+                  <p className="mb-4 max-w-2xl text-sm leading-relaxed text-muted">
+                    {category.description}
+                  </p>
+                ) : null}
+
+                <div className="grid gap-3 lg:grid-cols-2">
                   {category.products.map((product, index) => (
-                    <Reveal key={product.id} delay={stagger(index)} as="div">
-                      <ProductCard
+                    <Reveal key={product.id} variant="up" delay={stagger(index, 45, 240)}>
+                      <ProductRow
                         product={product}
                         onSelect={setSelected}
                         onQuickAdd={quickAdd}

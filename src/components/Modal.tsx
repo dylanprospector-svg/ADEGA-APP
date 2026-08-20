@@ -59,7 +59,7 @@ export function Modal({
       aria-label={labelledBy ? undefined : title}
     >
       <div
-        className="fixed inset-0 bg-ink/45 backdrop-blur-sm"
+        className="fixed inset-0 bg-scrim backdrop-blur-sm"
         onClick={dismissible ? onClose : undefined}
         aria-hidden="true"
       />

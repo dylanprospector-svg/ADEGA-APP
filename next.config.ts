@@ -11,6 +11,9 @@ const supabaseHost = (() => {
 })();
 
 const nextConfig: NextConfig = {
+  // O limite padrao de server action e 1MB, pequeno demais para foto de
+  // produto vinda do celular.
+  experimental: { serverActions: { bodySizeLimit: '8mb' } },
   images: {
     remotePatterns: [
       // Supabase Storage (fotos de produto enviadas pelo painel).

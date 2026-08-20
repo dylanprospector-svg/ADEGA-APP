@@ -12,13 +12,14 @@ export const DEFAULT_SETTINGS: Settings = {
   store_name: 'SEM NOME',
   store_tagline: 'Adega, vinhos e destilados',
   logo_url: null,
-  // Creme quente + carmim profundo. Fundo claro para o cardápio respirar, e um
-  // vermelho de vinho escuro o bastante para servir de texto sobre ele.
-  color_base: '#FDF7F3',
-  color_surface: '#FFFFFF',
-  color_accent: '#D6103F',
-  color_wine: '#5B2333',
-  color_text: '#241318',
+  hero_media_url: null,
+  // Grafite quente + carmim claro. O tema (claro ou escuro) é deduzido da
+  // luminância de color_base — trocar a paleta no painel troca o tema junto.
+  color_base: '#141216',
+  color_surface: '#1E1B21',
+  color_accent: '#FF4D6D',
+  color_wine: '#7A1E33',
+  color_text: '#F2EEF2',
   whatsapp_number: '5500000000000',
   instagram_handle: null,
   pix_key: null,

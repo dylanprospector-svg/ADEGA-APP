@@ -22,7 +22,7 @@ import { ReviewForm } from '@/components/ReviewForm';
 import { Card, EmptyState, SectionHeading, buttonClass, cn } from '@/components/ui';
 import { getCatalog, getFeatured } from '@/lib/catalog';
 import { formatDate } from '@/lib/format';
-import { getHeroAsset } from '@/lib/hero-asset';
+import { getHeroAsset, heroAssetFromUrl } from '@/lib/hero-asset';
 import { storeStatus } from '@/lib/hours';
 import { stagger } from '@/lib/motion';
 import { getApprovedReviews } from '@/lib/reviews';
@@ -38,15 +38,19 @@ const CATEGORY_ICONS: Record<string, LucideIcon> = {
   Package,
 };
 
-/** Cada categoria ganha um tom próprio nos atalhos, para a grade não ficar monótona. */
+/**
+ * Cada categoria ganha um tom próprio nos atalhos, para a grade não ficar
+ * monótona. Os fundos usam opacidade em vez de tons fixos, e o texto tem
+ * variante escura — assim funcionam com fundo claro ou escuro.
+ */
 const CATEGORY_TONES = [
   'bg-accent/12 text-accent',
-  'bg-wine/12 text-wine',
-  'bg-amber-100 text-amber-700',
-  'bg-emerald-100 text-emerald-700',
-  'bg-violet-100 text-violet-700',
-  'bg-sky-100 text-sky-700',
-  'bg-rose-100 text-rose-700',
+  'bg-wine/15 text-wine dark:text-rose-200',
+  'bg-amber-500/15 text-amber-700 dark:text-amber-300',
+  'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  'bg-violet-500/15 text-violet-700 dark:text-violet-300',
+  'bg-sky-500/15 text-sky-700 dark:text-sky-300',
+  'bg-rose-500/15 text-rose-700 dark:text-rose-300',
 ];
 
 const STEPS = [
@@ -90,7 +94,10 @@ export default async function LandingPage() {
   ]);
 
   const status = storeStatus(settings);
-  const heroAsset = getHeroAsset();
+  // A capa enviada no painel tem prioridade sobre o arquivo em /public.
+  const heroAsset = settings.hero_media_url
+    ? heroAssetFromUrl(settings.hero_media_url)
+    : getHeroAsset();
 
   return (
     <>
@@ -221,7 +228,7 @@ export default async function LandingPage() {
       {settings.special_orders_enabled ? (
         <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24">
           <Reveal variant="pop">
-            <div className="relative overflow-hidden rounded-[2rem] bg-wine px-8 py-12 text-surface shadow-lift sm:px-14 sm:py-16">
+            <div className="relative overflow-hidden rounded-[2rem] bg-wine px-8 py-12 text-white shadow-lift sm:px-14 sm:py-16">
               <span
                 aria-hidden="true"
                 className="blob animate-blob top-[-30%] right-[-10%] size-[26rem] bg-accent/50"
@@ -266,7 +273,7 @@ export default async function LandingPage() {
                 <div className="lg:justify-self-end">
                   <Link
                     href="/encomendas"
-                    className="sheen inline-flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-surface px-8 text-base font-bold text-wine shadow-lift transition-transform duration-300 ease-[var(--ease-out-back)] hover:scale-105 lg:w-auto"
+                    className="sheen inline-flex h-14 w-full items-center justify-center gap-2 rounded-pill bg-white px-8 text-base font-bold text-wine shadow-lift transition-transform duration-300 ease-[var(--ease-out-back)] hover:scale-105 lg:w-auto"
                   >
                     Solicitar orçamento
                     <ArrowRight size={18} strokeWidth={2.75} />

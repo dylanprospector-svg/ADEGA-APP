@@ -40,7 +40,7 @@ export function CartDrawer({ minOrderValue }: { minOrderValue: number }) {
 
   return (
     <div className="fixed inset-0 z-90" role="dialog" aria-modal="true" aria-label="Carrinho">
-      <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={closeCart} />
+      <div className="absolute inset-0 bg-scrim backdrop-blur-sm" onClick={closeCart} />
 
       <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-lift sm:rounded-l-[1.75rem]">
         <header className="flex items-center justify-between gap-4 border-b border-hairline px-6 py-5">

@@ -22,7 +22,7 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   soft: 'bg-accent/12 text-accent hover:bg-accent/20 hover:-translate-y-0.5',
   ghost: 'text-ink/70 hover:bg-ink/6 hover:text-ink',
   wine: 'bg-wine text-surface hover:-translate-y-0.5 hover:brightness-115',
-  danger: 'border-2 border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400',
+  danger: 'border-2 border-red-500/40 text-red-600 hover:border-red-500/70 hover:bg-red-500/10 dark:text-red-300',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
@@ -148,9 +148,9 @@ const TONES: Record<Tone, string> = {
   accent: 'bg-accent/12 text-accent',
   wine: 'bg-wine/12 text-wine',
   neutral: 'bg-ink/8 text-ink/70',
-  positive: 'bg-emerald-100 text-emerald-800',
-  warning: 'bg-amber-100 text-amber-800',
-  danger: 'bg-red-100 text-red-700',
+  positive: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300',
+  warning: 'bg-amber-500/18 text-amber-700 dark:text-amber-300',
+  danger: 'bg-red-500/15 text-red-700 dark:text-red-300',
 };
 
 export function Badge({
