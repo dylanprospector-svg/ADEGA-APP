@@ -22,6 +22,7 @@ import {
   Badge,
   Button,
   Card,
+  Checkbox,
   Field,
   Input,
   Notice,
@@ -559,11 +560,10 @@ export function PdvTerminal({
             </Field>
 
             <label className="mt-4 flex cursor-pointer items-start gap-2.5">
-              <input
-                type="checkbox"
+              <Checkbox
                 checked={markDelivered}
                 onChange={(event) => setMarkDelivered(event.target.checked)}
-                className="mt-0.5 size-4 accent-[var(--color-accent)]"
+                className="mt-0.5"
               />
               <span>
                 <span className="block text-sm text-ink">Pedido já entregue ao cliente</span>

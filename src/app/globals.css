@@ -235,6 +235,53 @@
 }
 
 /* ===========================================================================
+   FORMULÁRIOS
+   Regras fora de @layer de propósito: precisam vencer as utilidades do
+   Tailwind, que estão em camada e por isso perdem para CSS sem camada.
+   =========================================================================== */
+
+/**
+ * O Safari do iPhone amplia a página ao focar um campo com fonte menor que
+ * 16px — e não desfaz o zoom ao sair, obrigando a pessoa a fechar na mão.
+ * 16px no celular é o que impede o comportamento; no desktop o tamanho volta
+ * ao definido pelas classes.
+ */
+@media (max-width: 40rem) {
+  input:not([type='checkbox']):not([type='radio']):not([type='range']):not([type='color']),
+  select,
+  textarea {
+    font-size: 16px;
+  }
+}
+
+/**
+ * Marca de confirmação da caixa de seleção.
+ *
+ * Vai em background-image, e não em ::before/::after: <input> é um elemento
+ * vazio e substituído, então pseudo-elementos não renderizam nele — era por
+ * isso que a marca não aparecia.
+ */
+.checkbox-brand:checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: 68%;
+  animation: check-pop 320ms var(--ease-out-back);
+}
+
+@keyframes check-pop {
+  0% {
+    background-size: 0%;
+  }
+  65% {
+    background-size: 88%;
+  }
+  100% {
+    background-size: 68%;
+  }
+}
+
+/* ===========================================================================
    FORMAS DE FUNDO
    Bolhas suaves que substituem o vazio da tela clara.
    =========================================================================== */

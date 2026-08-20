@@ -95,15 +95,19 @@ export function Field({
   );
 }
 
+/**
+ * Caixa de seleção da marca. Marcada, fica preenchida com a cor de destaque e
+ * exibe o "certo" branco — desenhado em background-image pela classe
+ * .checkbox-brand, em globals.css. Pseudo-elemento não serve aqui: <input> é
+ * elemento vazio e não renderiza ::before/::after.
+ */
 export function Checkbox({ className, ...props }: ComponentProps<'input'>) {
   return (
     <input
       type="checkbox"
       className={cn(
-        'size-5 shrink-0 cursor-pointer appearance-none rounded-md border-2 border-accent/35 bg-surface transition-all duration-200',
-        'checked:border-accent checked:bg-accent',
-        'checked:after:block checked:after:h-full checked:after:w-full checked:after:bg-white',
-        'checked:after:[mask:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'3.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>")_center/72%_no-repeat]',
+        'checkbox-brand size-5 shrink-0 cursor-pointer appearance-none rounded-md border-2 border-accent/40 bg-surface transition-colors duration-200',
+        'hover:border-accent/70 checked:border-accent checked:bg-accent',
         className,
       )}
       {...props}
