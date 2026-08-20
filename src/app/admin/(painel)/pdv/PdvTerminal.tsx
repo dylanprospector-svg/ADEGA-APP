@@ -236,7 +236,32 @@ export function PdvTerminal({
         description="Lançamento manual de venda presencial ou por telefone. Reprecificado pelo catálogo, com baixa de estoque."
       />
 
-      <div className="grid gap-6 xl:grid-cols-[1.3fr_1fr] xl:items-start">
+      {/* No celular a comanda fica abaixo do catálogo; esta barra fixa mostra o
+          total corrente e leva direto ao fechamento, sem rolar a página toda. */}
+      {lines.length > 0 ? (
+        <div className="fixed inset-x-0 bottom-0 z-50 border-t border-accent/40 bg-surface/95 px-4 py-3 backdrop-blur-lg xl:hidden">
+          <div className="flex items-center justify-between gap-3">
+            <div className="min-w-0">
+              <p className="text-[0.625rem] tracking-[0.16em] text-muted-soft uppercase">
+                {lines.reduce((sum, line) => sum + line.quantity, 0)} item(ns)
+              </p>
+              <p className="font-display text-xl leading-none text-accent tabular-nums">
+                {money(totals.total)}
+              </p>
+            </div>
+            <a href="#fechamento" className={buttonClass('primary', 'md', 'shrink-0')}>
+              Fechar pedido
+            </a>
+          </div>
+        </div>
+      ) : null}
+
+      <div
+        className={cn(
+          'grid gap-6 xl:grid-cols-[1.3fr_1fr] xl:items-start',
+          lines.length > 0 && 'max-xl:pb-24',
+        )}
+      >
         {/* --- Catálogo --------------------------------------------------- */}
         <div>
           <div className="relative mb-4">
@@ -390,7 +415,7 @@ export function PdvTerminal({
             </div>
 
             {hits.length > 0 ? (
-              <ul className="mt-3 divide-y divide-white/6 overflow-hidden rounded-card border border-hairline">
+              <ul className="mt-3 divide-y divide-ink/8 overflow-hidden rounded-card border border-hairline">
                 {hits.map((hit) => (
                   <li key={hit.id}>
                     <button
@@ -551,7 +576,7 @@ export function PdvTerminal({
           </Card>
 
           {/* --- Fechamento ---------------------------------------------- */}
-          <Card className="p-5">
+          <Card id="fechamento" className="scroll-mt-20 p-5">
             <dl className="space-y-2 text-sm">
               <div className="flex justify-between">
                 <dt className="text-muted">Subtotal</dt>

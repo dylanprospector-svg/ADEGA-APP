@@ -16,6 +16,15 @@ export function hasServiceRole(): boolean {
   return Boolean(url && process.env.SUPABASE_SERVICE_ROLE_KEY);
 }
 
+/**
+ * O Next mantém um cache de dados persistente para chamadas `fetch`, e a
+ * supabase-js usa fetch por baixo. Sem isto, preço, estoque e até as cores da
+ * loja podem sair de uma resposta guardada em build anterior — o painel salva,
+ * o site continua mostrando o valor velho.
+ */
+const uncachedFetch: typeof fetch = (input, init) =>
+  fetch(input, { ...init, cache: 'no-store' });
+
 let publicClient: SupabaseClient | null = null;
 
 /** Cliente com a chave anon: sujeito a RLS, só lê a vitrine. */
@@ -23,6 +32,7 @@ export function supabasePublic(): SupabaseClient | null {
   if (!url || !anonKey) return null;
   publicClient ??= createClient(url, anonKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: uncachedFetch },
   });
   return publicClient;
 }
@@ -38,6 +48,7 @@ export function supabaseAdmin(): SupabaseClient | null {
   if (!url || !serviceKey) return null;
   adminClient ??= createClient(url, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
+    global: { fetch: uncachedFetch },
   });
   return adminClient;
 }

@@ -135,7 +135,7 @@ export function ProductModal({
   return (
     <Modal open onClose={onClose} size="lg">
       <div className="grid gap-6 sm:grid-cols-[minmax(0,11rem)_1fr]">
-        <div className="relative hidden aspect-3/4 overflow-hidden rounded-card bg-black/35 sm:block">
+        <div className="relative hidden aspect-3/4 overflow-hidden rounded-card bg-tint sm:block">
           {product.image_url ? (
             <Image
               src={product.image_url}
@@ -172,7 +172,7 @@ export function ProductModal({
           ) : null}
 
           {product.pairing ? (
-            <div className="mt-4 rounded-card border border-hairline bg-black/22 px-3.5 py-3">
+            <div className="mt-4 rounded-card border border-hairline bg-tint px-3.5 py-3">
               <p className="eyebrow mb-1.5">Harmonização</p>
               <p className="text-sm leading-relaxed text-ink/80">{product.pairing}</p>
             </div>
@@ -214,7 +214,7 @@ export function ProductModal({
 
                 <div
                   className={cn(
-                    'divide-y divide-white/6 overflow-hidden rounded-card border',
+                    'divide-y divide-ink/8 overflow-hidden rounded-card border',
                     isMissing ? 'border-red-500/45' : 'border-hairline',
                   )}
                 >

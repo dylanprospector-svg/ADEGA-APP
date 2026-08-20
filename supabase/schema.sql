@@ -70,11 +70,11 @@ create table if not exists public.settings (
   store_tagline       text not null default 'Adega, vinhos e destilados',
   logo_url            text,
   -- Identidade visual: alterada pelo painel, aplicada como CSS variables.
-  color_base          text not null default '#0B0B0C',
-  color_surface       text not null default '#15151A',
-  color_accent        text not null default '#C9A227',
-  color_wine          text not null default '#6B1F2A',
-  color_text          text not null default '#F3EFE6',
+  color_base          text not null default '#FDF7F3',
+  color_surface       text not null default '#FFFFFF',
+  color_accent        text not null default '#D6103F',
+  color_wine          text not null default '#5B2333',
+  color_text          text not null default '#241318',
   -- Contato / integrações
   whatsapp_number     text not null default '5500000000000',
   instagram_handle    text,

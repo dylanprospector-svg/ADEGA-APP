@@ -59,23 +59,29 @@ export function Modal({
       aria-label={labelledBy ? undefined : title}
     >
       <div
-        className="fixed inset-0 bg-black/78 backdrop-blur-sm"
+        className="fixed inset-0 bg-ink/45 backdrop-blur-sm"
         onClick={dismissible ? onClose : undefined}
         aria-hidden="true"
       />
 
       <div
         className={cn(
-          'surface-panel relative z-10 my-auto w-full rounded-t-xl border-accent/22 shadow-2xl shadow-black/60 sm:rounded-card',
+          'relative z-10 my-auto w-full rounded-t-[1.75rem] bg-surface shadow-lift sm:rounded-[1.75rem]',
           widths[size],
         )}
       >
+        {/* Alça de arraste: sinaliza no celular que a folha sobe do rodapé. */}
+        <span
+          aria-hidden="true"
+          className="mx-auto mt-3 block h-1.5 w-11 rounded-pill bg-ink/15 sm:hidden"
+        />
+
         {title ? (
-          <header className="flex items-start justify-between gap-4 border-b border-hairline px-5 py-4 sm:px-6">
+          <header className="flex items-start justify-between gap-4 border-b border-hairline px-6 py-5">
             <div className="min-w-0">
-              <h2 className="font-display text-xl leading-snug text-ink">{title}</h2>
+              <h2 className="font-display text-2xl leading-snug text-ink">{title}</h2>
               {description ? (
-                <p className="mt-1 text-sm leading-relaxed text-muted">{description}</p>
+                <p className="mt-1.5 text-sm leading-relaxed text-muted">{description}</p>
               ) : null}
             </div>
             {dismissible ? (
@@ -83,18 +89,18 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Fechar"
-                className="-mr-1 -mt-1 rounded-card p-2 text-ink/55 transition-colors hover:bg-ink/8 hover:text-ink"
+                className="-mr-1 -mt-1 rounded-pill p-2.5 text-ink/50 transition-all duration-300 hover:bg-ink/8 hover:text-ink active:scale-90"
               >
-                <X size={18} strokeWidth={1.5} />
+                <X size={19} strokeWidth={2.25} />
               </button>
             ) : null}
           </header>
         ) : null}
 
-        <div className="px-5 py-5 sm:px-6">{children}</div>
+        <div className="px-6 py-6">{children}</div>
 
         {footer ? (
-          <footer className="border-t border-hairline px-5 py-4 sm:px-6">{footer}</footer>
+          <footer className="border-t border-hairline px-6 py-5">{footer}</footer>
         ) : null}
       </div>
     </div>

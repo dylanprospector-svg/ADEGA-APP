@@ -136,7 +136,7 @@ export function AdminShell({
                     <item.icon size={15} strokeWidth={1.5} className="shrink-0" />
                     <span className="flex-1 truncate">{item.label}</span>
                     {item.href === '/admin/pedidos' && pendingOrders > 0 ? (
-                      <span className="flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold text-base">
+                      <span className="flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold text-surface">
                         {pendingOrders}
                       </span>
                     ) : null}
@@ -221,7 +221,7 @@ export function AdminShell({
       {/* --- Gaveta de navegação (mobile) --------------------------------- */}
       {menuOpen ? (
         <div className="fixed inset-0 z-90 lg:hidden">
-          <div className="absolute inset-0 bg-black/72" onClick={() => setMenuOpen(false)} />
+          <div className="absolute inset-0 bg-ink/45" onClick={() => setMenuOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-72 flex-col border-r border-hairline bg-surface">
             <div className="flex items-center justify-between gap-3 border-b border-hairline p-4">
               <Logo storeName={storeName} logoUrl={logoUrl} size="sm" showTagline={false} />

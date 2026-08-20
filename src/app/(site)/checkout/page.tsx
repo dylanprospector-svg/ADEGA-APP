@@ -17,9 +17,9 @@ export default async function CheckoutPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
       <header className="mb-8">
-        <p className="eyebrow">Checkout</p>
+        <p className="eyebrow-pill">Checkout</p>
         <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">Finalizar pedido</h1>
-        <div className="rule-gold mt-6 w-24" />
+        <div className="rule-accent mt-6 w-24" />
       </header>
 
       <CheckoutForm settings={settings} neighborhoods={neighborhoods} />

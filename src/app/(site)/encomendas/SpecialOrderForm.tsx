@@ -59,7 +59,7 @@ export function SpecialOrderForm() {
           <Check size={26} strokeWidth={1.5} />
         </div>
         <h2 className="mt-6 font-display text-3xl leading-tight">Solicitação registrada</h2>
-        <div className="rule-gold mx-auto mt-5 w-20" />
+        <div className="rule-accent mx-auto mt-5 w-20" />
         <p className="mt-6 text-sm leading-relaxed text-muted">{feedback.message}</p>
         <Button variant="outline" className="mt-7" onClick={() => setFeedback(null)}>
           Enviar outra solicitação

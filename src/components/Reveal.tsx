@@ -3,12 +3,22 @@
 import { useEffect, useRef, type ElementType, type ReactNode } from 'react';
 
 /**
+ * Variantes de entrada. A transição de cada uma está em globals.css,
+ * selecionada pelo valor de data-reveal.
+ *
+ * up    — sobe (padrão, o mais discreto)
+ * left  — entra pela esquerda
+ * right — entra pela direita
+ * pop   — cresce passando um pouco do tamanho final
+  * blur  — materializa saindo do desfoque
+ */
+export type RevealVariant = 'up' | 'left' | 'right' | 'pop' | 'blur';
+
+/**
  * Scroll reveal.
  *
- * O elemento entra com fade + leve deslocamento vertical quando cruza a
- * viewport. Um único IntersectionObserver serve toda a página — com dezenas de
- * produtos no cardápio, um observer por card seria desperdício.
- * A transição em si está em globals.css ([data-reveal]).
+ * Um único IntersectionObserver serve toda a página — com dezenas de produtos
+ * no cardápio, um observer por card seria desperdício.
  */
 let sharedObserver: IntersectionObserver | null = null;
 
@@ -26,7 +36,7 @@ function getObserver(): IntersectionObserver | null {
     },
     // Dispara um pouco antes do elemento estar totalmente visível: a animação
     // termina quando o olho chega nele, em vez de começar depois.
-    { rootMargin: '0px 0px -6% 0px', threshold: 0.06 },
+    { rootMargin: '0px 0px -8% 0px', threshold: 0.05 },
   );
 
   return sharedObserver;
@@ -34,14 +44,16 @@ function getObserver(): IntersectionObserver | null {
 
 export function Reveal({
   children,
-  /** Atraso escalonado, em ms. Passe o índice do item * 60. */
+  /** Atraso escalonado, em ms. Use stagger(index) para listas. */
   delay = 0,
+  variant = 'up',
   className,
   as: Tag = 'div',
   id,
 }: {
   children: ReactNode;
   delay?: number;
+  variant?: RevealVariant;
   className?: string;
   as?: ElementType;
   id?: string;
@@ -67,7 +79,7 @@ export function Reveal({
     <Tag
       ref={ref}
       id={id}
-      data-reveal=""
+      data-reveal={variant}
       data-revealed="false"
       style={delay ? ({ '--reveal-delay': `${delay}ms` } as React.CSSProperties) : undefined}
       className={className}

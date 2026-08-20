@@ -31,7 +31,7 @@ export default async function AdminLoginPage({
     <div className="relative flex min-h-dvh items-center justify-center px-4 py-12">
       <div
         aria-hidden="true"
-        className="animate-pour pointer-events-none absolute top-1/3 left-1/2 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/8 blur-[120px]"
+        className="animate-blob pointer-events-none absolute top-1/3 left-1/2 size-[34rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/8 blur-[120px]"
       />
 
       <div className="relative w-full max-w-md">
@@ -49,7 +49,7 @@ export default async function AdminLoginPage({
           <p className="mt-1.5 text-sm text-muted">
             Acesso restrito à equipe da loja.
           </p>
-          <div className="rule-gold mt-5 mb-6" />
+          <div className="rule-accent mt-5 mb-6" />
 
           <LoginForm next={params.proximo ?? null} />
         </Card>

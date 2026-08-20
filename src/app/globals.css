@@ -7,33 +7,49 @@
    Trocar a paleta = editar /admin/configuracoes. Nada de código.
    =========================================================================== */
 @theme {
-  --color-base: var(--brand-base, #0b0b0c);
-  --color-surface: var(--brand-surface, #15151a);
-  --color-accent: var(--brand-accent, #c9a227);
-  --color-wine: var(--brand-wine, #6b1f2a);
-  --color-ink: var(--brand-text, #f3efe6);
+  --color-base: var(--brand-base, #fdf7f3);
+  --color-surface: var(--brand-surface, #ffffff);
+  --color-accent: var(--brand-accent, #d6103f);
+  --color-wine: var(--brand-wine, #5b2333);
+  --color-ink: var(--brand-text, #241318);
 
-  --font-display: var(--font-brand-display), 'Cormorant Garamond', Georgia, serif;
+  --font-display: var(--font-brand-display), Georgia, serif;
   --font-body: var(--font-brand-body), ui-sans-serif, system-ui, sans-serif;
 
-  --radius-card: 0.25rem;
+  /* Cantos generosos: é o que dá o ar acolhedor em vez de corporativo. */
+  --radius-card: 1.25rem;
+  --radius-soft: 0.875rem;
+  --radius-pill: 999px;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-out-back: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-in-out-soft: cubic-bezier(0.65, 0, 0.35, 1);
 }
 
 @layer base {
   :root {
-    color-scheme: dark;
-    /* Camadas neutras derivadas, para não espalhar hex solto pelo código. */
+    color-scheme: light;
+
+    /* Camadas derivadas — nenhum hex solto espalhado pelo código. */
     --line: color-mix(in oklab, var(--color-ink) 12%, transparent);
-    --line-strong: color-mix(in oklab, var(--color-accent) 32%, transparent);
-    --muted: color-mix(in oklab, var(--color-ink) 62%, transparent);
-    --muted-soft: color-mix(in oklab, var(--color-ink) 44%, transparent);
-    --raised: color-mix(in oklab, var(--color-ink) 4%, var(--color-surface));
+    --line-soft: color-mix(in oklab, var(--color-ink) 7%, transparent);
+    --muted: color-mix(in oklab, var(--color-ink) 66%, transparent);
+    --muted-soft: color-mix(in oklab, var(--color-ink) 45%, transparent);
+    --field: color-mix(in oklab, var(--color-ink) 4%, var(--color-surface));
+    --halo: color-mix(in oklab, var(--color-accent) 22%, transparent);
+    --tint: color-mix(in oklab, var(--color-accent) 8%, var(--color-base));
+
+    /* Sombras suaves e coloridas, não cinza-morto. */
+    --shadow-soft: 0 2px 10px -3px color-mix(in oklab, var(--color-wine) 16%, transparent);
+    --shadow-lift:
+      0 20px 44px -20px color-mix(in oklab, var(--color-wine) 38%, transparent),
+      0 5px 14px -8px color-mix(in oklab, var(--color-wine) 20%, transparent);
+    --shadow-glow: 0 16px 36px -14px var(--halo);
   }
 
   html {
     scroll-behavior: smooth;
-    /* Compensa o cabeçalho fixo na navegação por âncora das categorias. */
-    scroll-padding-top: 7.5rem;
+    scroll-padding-top: 7rem;
   }
 
   body {
@@ -42,6 +58,7 @@
     font-family: var(--font-body);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+    overflow-x: hidden;
   }
 
   h1,
@@ -50,18 +67,21 @@
   h4,
   .font-display {
     font-family: var(--font-display);
-    font-weight: 500;
-    letter-spacing: -0.01em;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    /* Eixo óptico da Fraunces: mais macia e com um leve desalinho. */
+    font-variation-settings: 'SOFT' 40, 'WONK' 1;
   }
 
   ::selection {
-    background-color: color-mix(in oklab, var(--color-accent) 30%, transparent);
-    color: var(--color-ink);
+    background-color: var(--color-accent);
+    color: var(--color-surface);
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-accent);
+    outline: 3px solid var(--halo);
     outline-offset: 2px;
+    border-radius: var(--radius-soft);
   }
 
   input,
@@ -72,18 +92,19 @@
     color: inherit;
   }
 
-  /* Barra de rolagem discreta, no tom da marca. */
   * {
     scrollbar-width: thin;
-    scrollbar-color: color-mix(in oklab, var(--color-accent) 40%, transparent) transparent;
+    scrollbar-color: color-mix(in oklab, var(--color-accent) 45%, transparent) transparent;
   }
   *::-webkit-scrollbar {
-    width: 9px;
-    height: 9px;
+    width: 10px;
+    height: 10px;
   }
   *::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--color-accent) 34%, transparent);
+    background: color-mix(in oklab, var(--color-accent) 35%, transparent);
     border-radius: 999px;
+    border: 3px solid transparent;
+    background-clip: content-box;
   }
   *::-webkit-scrollbar-track {
     background: transparent;
@@ -105,90 +126,255 @@
   border-color: var(--line);
 }
 
+/* Cartão padrão: branco, borda quase invisível e sombra colorida. */
 @utility surface-panel {
   background-color: var(--color-surface);
-  border: 1px solid var(--line);
+  border: 1px solid var(--line-soft);
+  box-shadow: var(--shadow-soft);
 }
 
-/* Filete dourado: usado para separar seções sem peso visual. */
-@utility rule-gold {
-  height: 1px;
-  background-image: linear-gradient(
-    to right,
-    transparent,
-    color-mix(in oklab, var(--color-accent) 55%, transparent),
-    transparent
-  );
+@utility shadow-lift {
+  box-shadow: var(--shadow-lift);
 }
 
-/* Letra espaçada em maiúsculas — o "kicker" acima dos títulos. */
+@utility shadow-glow {
+  box-shadow: var(--shadow-glow);
+}
+
+/* Fundo levemente tingido da cor da marca. */
+@utility bg-tint {
+  background-color: var(--tint);
+}
+
+/* Fundo de campo de formulário. */
+@utility bg-field {
+  background-color: var(--field);
+}
+
+/* Etiqueta em maiúsculas acima dos títulos. */
 @utility eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
   font-family: var(--font-body);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.22em;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-accent);
 }
 
+/* Etiqueta em pílula, com fundo — o "chip" da referência. */
+@utility eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.4rem 0.9rem;
+  border-radius: var(--radius-pill);
+  background-color: color-mix(in oklab, var(--color-accent) 12%, transparent);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+/* Traço curto e arredondado usado como separador decorativo. */
+@utility rule-accent {
+  height: 4px;
+  border-radius: 999px;
+  background-image: linear-gradient(
+    to right,
+    var(--color-accent),
+    color-mix(in oklab, var(--color-accent) 30%, transparent)
+  );
+}
+
+/* Texto com preenchimento em degradê vivo. */
+@utility text-gradient-accent {
+  background-image: linear-gradient(
+    100deg,
+    var(--color-accent) 0%,
+    color-mix(in oklab, var(--color-wine) 65%, var(--color-accent)) 100%
+  );
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ===========================================================================
+   FORMAS DE FUNDO
+   Bolhas suaves que substituem o vazio da tela clara.
+   =========================================================================== */
+.blob {
+  position: absolute;
+  border-radius: 50%;
+  filter: blur(70px);
+  pointer-events: none;
+  opacity: 0.55;
+}
+
+@keyframes blob-drift {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(4%, -6%, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(-5%, 4%, 0) scale(0.94);
+  }
+}
+
+.animate-blob {
+  animation: blob-drift 20s var(--ease-in-out-soft) infinite;
+}
+
+.animate-blob-slow {
+  animation: blob-drift 28s var(--ease-in-out-soft) infinite reverse;
+}
+
 /* ===========================================================================
    SCROLL REVEAL
-   O componente <Reveal> marca o elemento com data-reveal e, ao entrar na
-   viewport, adiciona data-revealed. O atraso escalonado vem de --reveal-delay.
    =========================================================================== */
 [data-reveal] {
   opacity: 0;
-  transform: translate3d(0, 18px, 0);
   transition:
-    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
-    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 800ms var(--ease-out-expo),
+    transform 800ms var(--ease-out-back),
+    filter 800ms var(--ease-out-expo);
   transition-delay: var(--reveal-delay, 0ms);
   will-change: opacity, transform;
 }
 
+[data-reveal='up'] {
+  transform: translate3d(0, 30px, 0);
+}
+[data-reveal='left'] {
+  transform: translate3d(-34px, 0, 0);
+}
+[data-reveal='right'] {
+  transform: translate3d(34px, 0, 0);
+}
+/* Entrada com pop: cresce passando um pouco do tamanho final. */
+[data-reveal='pop'] {
+  transform: scale(0.86);
+}
+[data-reveal='blur'] {
+  transform: translate3d(0, 22px, 0);
+  filter: blur(10px);
+}
+
 [data-reveal][data-revealed='true'] {
   opacity: 1;
-  transform: translate3d(0, 0, 0);
+  transform: none;
+  filter: none;
 }
 
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-  [data-reveal] {
-    opacity: 1;
-    transform: none;
-    transition: none;
-  }
-  .animate-pour,
-  .animate-pulse-ring {
-    animation: none !important;
-  }
-}
+/* ===========================================================================
+   ANIMAÇÕES
+   =========================================================================== */
 
-/* Brilho lento atrás do hero, imitando luz sobre garrafa. */
-@keyframes pour {
+/* Flutuação vertical contínua — garrafas e ilustrações do hero. */
+@keyframes float-y {
   0%,
   100% {
-    opacity: 0.35;
-    transform: translate3d(0, 0, 0) scale(1);
+    transform: translate3d(0, 0, 0) rotate(var(--float-rot, 0deg));
   }
   50% {
-    opacity: 0.6;
-    transform: translate3d(0, -12px, 0) scale(1.04);
+    transform: translate3d(0, -14px, 0) rotate(calc(var(--float-rot, 0deg) * -1));
   }
 }
 
-.animate-pour {
-  animation: pour 11s ease-in-out infinite;
+.animate-float {
+  animation: float-y var(--float-duration, 6s) var(--ease-in-out-soft) infinite;
+  animation-delay: var(--float-delay, 0ms);
 }
 
-@keyframes pulse-ring {
+/* Aparição com estufamento — selos e contadores. */
+@keyframes pop-in {
   0% {
-    box-shadow: 0 0 0 0 color-mix(in oklab, var(--color-accent) 45%, transparent);
+    transform: scale(0.3);
+    opacity: 0;
   }
   70% {
-    box-shadow: 0 0 0 12px transparent;
+    transform: scale(1.12);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.animate-pop-in {
+  animation: pop-in 520ms var(--ease-out-back) both;
+}
+
+/* Solavanco do carrinho ao receber item. */
+@keyframes cart-bump {
+  0%,
+  100% {
+    transform: scale(1) rotate(0);
+  }
+  30% {
+    transform: scale(1.28) rotate(-9deg);
+  }
+  60% {
+    transform: scale(0.94) rotate(6deg);
+  }
+}
+
+.animate-cart-bump {
+  animation: cart-bump 560ms var(--ease-out-back);
+}
+
+/* Brilho que varre a superfície. */
+@keyframes sheen-sweep {
+  0% {
+    transform: translateX(-130%) skewX(-20deg);
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+  }
+}
+
+.sheen {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.sheen::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 45%;
+  z-index: 2;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in oklab, white 62%, transparent),
+    transparent
+  );
+  transform: translateX(-130%) skewX(-20deg);
+}
+
+.sheen:hover::before,
+.group:hover .sheen::before {
+  opacity: 1;
+  animation: sheen-sweep 800ms var(--ease-out-expo);
+}
+
+/* Pulso de anel — etapa atual do pedido. */
+@keyframes pulse-ring {
+  0% {
+    box-shadow: 0 0 0 0 var(--halo);
+  }
+  70% {
+    box-shadow: 0 0 0 14px transparent;
   }
   100% {
     box-shadow: 0 0 0 0 transparent;
@@ -196,10 +382,126 @@
 }
 
 .animate-pulse-ring {
-  animation: pulse-ring 1.8s ease-out infinite;
+  animation: pulse-ring 2s var(--ease-out-expo) infinite;
 }
 
-/* Navegação de categorias: esconde a barra sem perder o arraste no mobile. */
+/* Seta do hero convidando a rolar. */
+@keyframes scroll-cue {
+  0%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  50% {
+    transform: translateY(8px);
+    opacity: 1;
+  }
+}
+
+.animate-scroll-cue {
+  animation: scroll-cue 2.1s var(--ease-in-out-soft) infinite;
+}
+
+/* ===========================================================================
+   LETREIRO CONTÍNUO
+   =========================================================================== */
+@keyframes marquee-slide {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, 0, 0);
+  }
+}
+
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-slide var(--marquee-duration, 38s) linear infinite;
+}
+
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+
+/* ===========================================================================
+   ENTRADA DE TÍTULO POR LINHA
+   =========================================================================== */
+@keyframes line-rise {
+  from {
+    transform: translate3d(0, 100%, 0);
+    opacity: 0;
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+    opacity: 1;
+  }
+}
+
+.line-mask {
+  display: block;
+  overflow: hidden;
+  padding-bottom: 0.08em;
+}
+
+.line-mask > * {
+  display: block;
+  animation: line-rise 1000ms var(--ease-out-expo) both;
+  animation-delay: var(--line-delay, 0ms);
+}
+
+/* ===========================================================================
+   INTERAÇÃO
+   =========================================================================== */
+
+/* Levanta ao passar o cursor — o gesto principal dos cards. */
+.hover-lift {
+  transition:
+    transform 420ms var(--ease-out-back),
+    box-shadow 420ms var(--ease-out-expo);
+}
+
+.hover-lift:hover {
+  transform: translate3d(0, -8px, 0);
+  box-shadow: var(--shadow-lift);
+}
+
+/* Botão magnético: o JS escreve o deslocamento. */
+.magnetic {
+  transform: translate3d(var(--magnet-x, 0), var(--magnet-y, 0), 0);
+  transition: transform 350ms var(--ease-out-expo);
+}
+
+/* Barra de progresso de leitura. */
+.scroll-progress {
+  transform-origin: 0 50%;
+  transform: scaleX(var(--scroll-progress, 0));
+  transition: transform 90ms linear;
+}
+
+/* Sublinhado que cresce nos links do menu. */
+.link-underline {
+  position: relative;
+}
+
+.link-underline::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 0.15rem;
+  height: 2.5px;
+  width: 0;
+  border-radius: 999px;
+  background: var(--color-accent);
+  transform: translateX(-50%);
+  transition: width 380ms var(--ease-out-back);
+}
+
+.link-underline:hover::after,
+.link-underline[data-active='true']::after {
+  width: calc(100% - 1.5rem);
+}
+
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -209,7 +511,107 @@
 }
 
 /* ===========================================================================
-   IMPRESSÃO — comprovante de pedido do painel
+   ACESSIBILIDADE
+   =========================================================================== */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  [data-reveal] {
+    opacity: 1;
+    transform: none;
+    filter: none;
+    transition: none;
+  }
+
+  .line-mask > * {
+    animation: none;
+  }
+
+  .animate-blob,
+  .animate-blob-slow,
+  .animate-float,
+  .animate-pop-in,
+  .animate-cart-bump,
+  .animate-pulse-ring,
+  .animate-scroll-cue,
+  .marquee-track {
+    animation: none !important;
+  }
+
+  .sheen::before {
+    display: none;
+  }
+
+  .hover-lift:hover,
+  .magnetic {
+    transform: none !important;
+  }
+}
+
+/* ===========================================================================
+   PAINEL — TABELAS QUE VIRAM CARTÕES NO CELULAR
+   =========================================================================== */
+@media (max-width: 48rem) {
+  .table-cards thead {
+    display: none;
+  }
+
+  .table-cards,
+  .table-cards tbody,
+  .table-cards tr,
+  .table-cards td {
+    display: block;
+    width: 100%;
+  }
+
+  .table-cards tr {
+    border: 1px solid var(--line-soft);
+    border-radius: var(--radius-card);
+    padding: 0.5rem 1rem;
+    margin-bottom: 0.85rem;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-soft);
+  }
+
+  .table-cards td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.6rem 0;
+    text-align: right;
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  .table-cards tr td:last-child {
+    border-bottom: 0;
+  }
+
+  .table-cards td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted-soft);
+  }
+
+  .table-cards td[data-label='']::before {
+    display: none;
+  }
+
+  .table-cards td[data-label=''] {
+    justify-content: flex-end;
+    padding-top: 0.75rem;
+  }
+}
+
+/* ===========================================================================
+   IMPRESSÃO
    =========================================================================== */
 @media print {
   @page {

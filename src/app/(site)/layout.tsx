@@ -2,6 +2,7 @@ import { AgeGate } from '@/components/AgeGate';
 import { CartDrawer } from '@/components/CartDrawer';
 import { CartProvider } from '@/components/CartProvider';
 import { PromoBanner } from '@/components/PromoBanner';
+import { ScrollProgress } from '@/components/motion';
 import { SiteFooter } from '@/components/SiteFooter';
 import { SiteHeader } from '@/components/SiteHeader';
 import { storeStatus } from '@/lib/hours';
@@ -13,11 +14,10 @@ export default async function SiteLayout({ children }: { children: React.ReactNo
 
   return (
     <CartProvider>
+      <ScrollProgress />
+
       {settings.age_gate_enabled ? (
-        <AgeGate
-          storeName={settings.store_name}
-          responsibleNotice={settings.responsible_notice}
-        />
+        <AgeGate storeName={settings.store_name} responsibleNotice={settings.responsible_notice} />
       ) : null}
 
       {settings.banner_enabled && settings.banner_text ? (

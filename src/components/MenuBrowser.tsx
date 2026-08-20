@@ -120,12 +120,12 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
   return (
     <>
       {/* Busca + navegação de categorias, fixas abaixo do cabeçalho. */}
-      <div className="sticky top-16 z-40 -mx-4 border-b border-hairline bg-base/93 px-4 py-3 backdrop-blur-lg sm:top-20 sm:-mx-6 sm:px-6">
-        <div className="relative mx-auto max-w-md">
+      <div className="sticky top-16 z-40 -mx-4 bg-base/88 px-4 py-4 backdrop-blur-xl sm:top-20 sm:-mx-6 sm:px-6">
+        <div className="relative mx-auto max-w-lg">
           <Search
-            size={15}
-            strokeWidth={1.5}
-            className="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-accent/60"
+            size={17}
+            strokeWidth={2.25}
+            className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-accent"
           />
           <Input
             type="search"
@@ -133,16 +133,16 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Buscar por rótulo, uva, país ou harmonização"
             aria-label="Buscar no cardápio"
-            className="pl-9"
+            className="rounded-pill bg-surface pl-11 shadow-soft"
           />
           {searching ? (
             <button
               type="button"
               onClick={() => setQuery('')}
               aria-label="Limpar busca"
-              className="absolute top-1/2 right-2.5 -translate-y-1/2 rounded-card p-1 text-ink/50 transition-colors hover:text-ink"
+              className="absolute top-1/2 right-3 -translate-y-1/2 rounded-pill p-1.5 text-ink/45 transition-colors hover:bg-ink/6 hover:text-ink"
             >
-              <X size={14} strokeWidth={1.5} />
+              <X size={15} strokeWidth={2.25} />
             </button>
           ) : null}
         </div>
@@ -150,7 +150,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
         {!searching ? (
           <div
             ref={navRef}
-            className="no-scrollbar mt-3 flex gap-1.5 overflow-x-auto pb-0.5"
+            className="no-scrollbar mx-auto mt-4 flex w-fit max-w-full gap-2 overflow-x-auto pb-1"
             role="navigation"
             aria-label="Categorias"
           >
@@ -163,13 +163,14 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
                   href={`#categoria-${category.slug}`}
                   data-slug={category.slug}
                   className={cn(
-                    'inline-flex shrink-0 items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs tracking-wide whitespace-nowrap transition-colors',
+                    'inline-flex shrink-0 items-center gap-2 rounded-pill px-4 py-2.5 text-sm font-bold whitespace-nowrap',
+                    'transition-all duration-400 ease-[var(--ease-out-back)]',
                     isActive
-                      ? 'border-accent/60 bg-accent/12 text-accent'
-                      : 'border-hairline text-ink/65 hover:border-accent/35 hover:text-ink',
+                      ? 'scale-105 bg-accent text-surface shadow-glow'
+                      : 'bg-surface text-ink/65 shadow-soft hover:scale-105 hover:text-accent',
                   )}
                 >
-                  {Icon ? <Icon size={13} strokeWidth={1.5} /> : null}
+                  {Icon ? <Icon size={15} strokeWidth={2.25} /> : null}
                   {category.name}
                 </a>
               );
@@ -211,7 +212,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
             const Icon = category.icon ? CATEGORY_ICONS[category.icon] : undefined;
             return (
               <section key={category.id} id={`categoria-${category.slug}`} className="scroll-mt-44">
-                <Reveal>
+                <Reveal variant="up">
                   <header className="mb-7">
                     <div className="flex items-center gap-3">
                       {Icon ? (
@@ -229,7 +230,7 @@ export function MenuBrowser({ catalog }: { catalog: CatalogCategory[] }) {
                         {category.description}
                       </p>
                     ) : null}
-                    <div className="rule-gold mt-5" />
+                    <div className="rule-accent mt-5" />
                   </header>
                 </Reveal>
 

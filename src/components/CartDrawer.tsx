@@ -40,13 +40,13 @@ export function CartDrawer({ minOrderValue }: { minOrderValue: number }) {
 
   return (
     <div className="fixed inset-0 z-90" role="dialog" aria-modal="true" aria-label="Carrinho">
-      <div className="absolute inset-0 bg-black/72 backdrop-blur-sm" onClick={closeCart} />
+      <div className="absolute inset-0 bg-ink/45 backdrop-blur-sm" onClick={closeCart} />
 
-      <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col border-l border-hairline bg-surface shadow-2xl shadow-black/70">
-        <header className="flex items-center justify-between gap-4 border-b border-hairline px-5 py-4">
+      <aside className="absolute inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-lift sm:rounded-l-[1.75rem]">
+        <header className="flex items-center justify-between gap-4 border-b border-hairline px-6 py-5">
           <div>
-            <h2 className="font-display text-xl leading-none">Seu pedido</h2>
-            <p className="mt-1 text-xs tracking-wide text-muted">
+            <h2 className="font-display text-2xl leading-none">Seu pedido</h2>
+            <p className="mt-1.5 text-xs font-semibold text-muted">
               {count === 0
                 ? 'Nenhum item'
                 : `${count} ${count === 1 ? 'item' : 'itens'} selecionados`}
@@ -56,9 +56,9 @@ export function CartDrawer({ minOrderValue }: { minOrderValue: number }) {
             type="button"
             onClick={closeCart}
             aria-label="Fechar carrinho"
-            className="rounded-card p-2 text-ink/55 transition-colors hover:bg-ink/8 hover:text-ink"
+            className="rounded-pill p-2.5 text-ink/50 transition-all duration-300 hover:bg-ink/8 hover:text-ink active:scale-90"
           >
-            <X size={18} strokeWidth={1.5} />
+            <X size={19} strokeWidth={2.25} />
           </button>
         </header>
 

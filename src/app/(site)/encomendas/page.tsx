@@ -47,11 +47,11 @@ export default async function SpecialOrdersPage() {
   return (
     <div className="mx-auto max-w-6xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
       <header className="max-w-2xl">
-        <p className="eyebrow">Eventos e atacado</p>
+        <p className="eyebrow-pill">Eventos e atacado</p>
         <h1 className="mt-4 font-display text-4xl leading-tight text-balance sm:text-5xl">
           Encomendas especiais
         </h1>
-        <div className="rule-gold mt-6 w-24" />
+        <div className="rule-accent mt-6 w-24" />
         <p className="mt-6 text-sm leading-relaxed text-muted sm:text-base">
           Fechamento de caixas e kits para casamentos, confraternizações, presentes corporativos e
           reposição de carta de vinhos. Você sinaliza o interesse; a loja confirma disponibilidade

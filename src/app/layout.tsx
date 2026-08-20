@@ -1,19 +1,22 @@
 import type { Metadata, Viewport } from 'next';
-import { Cormorant_Garamond, Inter } from 'next/font/google';
+import { Fraunces, Plus_Jakarta_Sans } from 'next/font/google';
 import { getSettings } from '@/lib/settings';
 import './globals.css';
 
-/** Serifada com personalidade: títulos, números, sensação de rótulo. */
-const display = Cormorant_Garamond({
+/**
+ * Serifada macia e encorpada. Os eixos SOFT e WONK arredondam as terminações e
+ * dão um leve desalinho proposital — tem personalidade artesanal, sem a
+ * frieza de uma serifada clássica fina.
+ */
+const display = Fraunces({
   subsets: ['latin'],
-  weight: ['300', '400', '500', '600', '700'],
-  style: ['normal', 'italic'],
+  axes: ['SOFT', 'WONK', 'opsz'],
   variable: '--font-brand-display',
   display: 'swap',
 });
 
-/** Sans limpa: corpo de texto, formulários, painel. */
-const body = Inter({
+/** Sans geométrica e calorosa: corpo de texto, formulários e painel. */
+const body = Plus_Jakarta_Sans({
   subsets: ['latin'],
   variable: '--font-brand-body',
   display: 'swap',
@@ -40,7 +43,7 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#0B0B0C',
+  themeColor: '#FDF7F3',
   width: 'device-width',
   initialScale: 1,
 };

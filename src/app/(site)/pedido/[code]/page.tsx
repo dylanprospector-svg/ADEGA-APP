@@ -52,11 +52,11 @@ export default async function OrderTrackingPage({
   return (
     <div className="mx-auto max-w-3xl px-4 pt-10 pb-24 sm:px-6 sm:pt-14">
       <header className="text-center">
-        <p className="eyebrow">Acompanhamento</p>
+        <p className="eyebrow-pill">Acompanhamento</p>
         <h1 className="mt-4 font-display text-4xl leading-tight sm:text-5xl">
           Pedido {order.code}
         </h1>
-        <div className="rule-gold mx-auto mt-6 w-24" />
+        <div className="rule-accent mx-auto mt-6 w-24" />
         <p className="mt-5 text-sm text-muted">
           Registrado em {formatDateTime(order.created_at)} · {order.customer_name} ·{' '}
           {maskPhone(order.customer_phone)}
@@ -96,7 +96,7 @@ export default async function OrderTrackingPage({
                       <span
                         className={cn(
                           'w-px flex-1 transition-colors',
-                          index < currentIndex ? 'bg-accent/45' : 'bg-white/10',
+                          index < currentIndex ? 'bg-accent/45' : 'bg-ink/12',
                         )}
                         style={{ minHeight: '2.25rem' }}
                       />
@@ -136,7 +136,7 @@ export default async function OrderTrackingPage({
       <Card className="mt-6 p-6 sm:p-8">
         <h2 className="font-display text-xl">Itens do pedido</h2>
 
-        <ul className="mt-5 divide-y divide-white/6">
+        <ul className="mt-5 divide-y divide-ink/8">
           {order.items.map((item) => (
             <li key={item.id} className="flex justify-between gap-4 py-3.5 first:pt-0">
               <div className="min-w-0">

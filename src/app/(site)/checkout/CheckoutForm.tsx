@@ -203,7 +203,7 @@ export function CheckoutForm({
         </div>
 
         <h1 className="mt-6 font-display text-3xl leading-tight">Pedido registrado</h1>
-        <div className="rule-gold mx-auto mt-5 w-20" />
+        <div className="rule-accent mx-auto mt-5 w-20" />
 
         <p className="mt-6 text-sm leading-relaxed text-muted">
           Envie a mensagem no WhatsApp para a loja confirmar o pedido. Guarde o código abaixo

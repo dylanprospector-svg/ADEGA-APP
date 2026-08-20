@@ -1,9 +1,9 @@
 'use client';
 
-import { Clock, Menu, ShoppingBag, X } from 'lucide-react';
+import { Menu, ShoppingBag, X } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Logo } from './Logo';
 import { useCart } from './CartProvider';
 import { cn } from './ui';
@@ -32,11 +32,12 @@ export function SiteHeader({
   const pathname = usePathname();
   const [menuOpen, setMenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
+  const [bumping, setBumping] = useState(false);
+  const previousCount = useRef(count);
 
-  // Cabeçalho ganha fundo sólido depois do hero.
   useEffect(() => {
     function onScroll() {
-      setScrolled(window.scrollY > 24);
+      setScrolled(window.scrollY > 20);
     }
     onScroll();
     window.addEventListener('scroll', onScroll, { passive: true });
@@ -45,17 +46,35 @@ export function SiteHeader({
 
   useEffect(() => setMenuOpen(false), [pathname]);
 
+  // Solavanco do carrinho quando um item entra.
+  useEffect(() => {
+    if (count > previousCount.current) {
+      setBumping(true);
+      const timer = window.setTimeout(() => setBumping(false), 580);
+      previousCount.current = count;
+      return () => window.clearTimeout(timer);
+    }
+    previousCount.current = count;
+  }, [count]);
+
   return (
     <header
       className={cn(
-        'sticky top-0 z-50 transition-colors duration-300',
-        scrolled || menuOpen
-          ? 'border-b border-hairline bg-base/92 backdrop-blur-lg'
-          : 'border-b border-transparent',
+        'sticky top-0 z-50 transition-all duration-400 ease-[var(--ease-out-expo)]',
+        scrolled || menuOpen ? 'bg-base/85 shadow-soft backdrop-blur-xl' : 'bg-transparent',
       )}
     >
-      <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4 sm:h-20 sm:px-6">
-        <Link href="/" className="shrink-0" aria-label={`${storeName} — início`}>
+      <div
+        className={cn(
+          'mx-auto flex max-w-6xl items-center gap-4 px-4 transition-all duration-400 ease-[var(--ease-out-expo)] sm:px-6',
+          scrolled ? 'h-16' : 'h-20',
+        )}
+      >
+        <Link
+          href="/"
+          className="shrink-0 transition-transform duration-400 ease-[var(--ease-out-back)] hover:scale-[1.04]"
+          aria-label={`${storeName} — início`}
+        >
           <Logo storeName={storeName} tagline={tagline} logoUrl={logoUrl} size="sm" />
         </Link>
 
@@ -64,11 +83,10 @@ export function SiteHeader({
             <Link
               key={item.href}
               href={item.href}
+              data-active={pathname === item.href}
               className={cn(
-                'rounded-card px-3 py-2 text-sm tracking-wide transition-colors',
-                pathname === item.href
-                  ? 'text-accent'
-                  : 'text-ink/70 hover:bg-ink/6 hover:text-ink',
+                'link-underline rounded-pill px-3.5 py-2 text-sm font-semibold transition-colors duration-300',
+                pathname === item.href ? 'text-accent' : 'text-ink/70 hover:text-accent',
               )}
             >
               {item.label}
@@ -78,24 +96,32 @@ export function SiteHeader({
 
         <span
           className={cn(
-            'ml-auto hidden items-center gap-1.5 text-xs tracking-wide md:ml-4 md:inline-flex',
-            isOpen ? 'text-emerald-300' : 'text-ink/45',
+            'ml-auto hidden items-center gap-2 rounded-pill px-3.5 py-2 text-xs font-bold md:ml-3 md:inline-flex',
+            isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/8 text-ink/55',
           )}
           title={statusLabel}
         >
-          <Clock size={13} strokeWidth={1.5} />
+          <span
+            className={cn(
+              'size-2 rounded-full',
+              isOpen ? 'animate-pulse-ring bg-emerald-500' : 'bg-ink/30',
+            )}
+          />
           {statusLabel}
         </span>
 
         <button
           type="button"
           onClick={openCart}
-          className="relative ml-auto inline-flex size-10 shrink-0 items-center justify-center rounded-card border border-accent/35 text-accent transition-colors hover:bg-accent/10 md:ml-2"
+          className={cn(
+            'relative ml-auto inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-accent text-surface shadow-glow transition-transform duration-300 ease-[var(--ease-out-back)] hover:scale-110 active:scale-95 md:ml-1',
+            bumping && 'animate-cart-bump',
+          )}
           aria-label={`Abrir carrinho${count > 0 ? ` (${count} itens)` : ''}`}
         >
-          <ShoppingBag size={17} strokeWidth={1.5} />
+          <ShoppingBag size={18} strokeWidth={2.25} />
           {count > 0 ? (
-            <span className="absolute -top-1.5 -right-1.5 flex min-w-5 items-center justify-center rounded-full bg-accent px-1 text-[0.625rem] font-semibold text-base">
+            <span className="animate-pop-in absolute -top-1 -right-1 flex min-w-5.5 items-center justify-center rounded-pill bg-wine px-1.5 text-[0.625rem] font-bold text-surface">
               {count > 99 ? '99+' : count}
             </span>
           ) : null}
@@ -104,32 +130,32 @@ export function SiteHeader({
         <button
           type="button"
           onClick={() => setMenuOpen((v) => !v)}
-          className="inline-flex size-10 shrink-0 items-center justify-center rounded-card border border-hairline text-ink/75 transition-colors hover:text-ink md:hidden"
+          className="inline-flex size-11 shrink-0 items-center justify-center rounded-pill bg-surface text-ink/70 shadow-soft transition-colors hover:text-accent md:hidden"
           aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'}
           aria-expanded={menuOpen}
         >
-          {menuOpen ? <X size={18} strokeWidth={1.5} /> : <Menu size={18} strokeWidth={1.5} />}
+          {menuOpen ? <X size={19} strokeWidth={2.25} /> : <Menu size={19} strokeWidth={2.25} />}
         </button>
       </div>
 
       {menuOpen ? (
-        <nav className="border-t border-hairline bg-base/97 px-4 pb-4 backdrop-blur-lg md:hidden">
-          {NAV.map((item) => (
+        <nav className="mx-4 mb-3 rounded-card bg-surface p-3 shadow-lift md:hidden">
+          {NAV.map((item, index) => (
             <Link
               key={item.href}
               href={item.href}
-              className="block border-b border-hairline py-3.5 text-sm tracking-wide text-ink/85 last:border-0"
+              className="block rounded-soft px-4 py-3.5 text-sm font-semibold text-ink/85 transition-colors hover:bg-accent/8 hover:text-accent"
+              style={{ animation: `line-rise 460ms var(--ease-out-expo) ${index * 50}ms both` }}
             >
               {item.label}
             </Link>
           ))}
           <p
             className={cn(
-              'flex items-center gap-1.5 pt-3.5 text-xs tracking-wide',
-              isOpen ? 'text-emerald-300' : 'text-ink/45',
+              'mx-4 mt-2 inline-flex items-center gap-2 rounded-pill px-3 py-1.5 text-xs font-bold',
+              isOpen ? 'bg-emerald-100 text-emerald-800' : 'bg-ink/8 text-ink/55',
             )}
           >
-            <Clock size={13} strokeWidth={1.5} />
             {statusLabel}
           </p>
         </nav>

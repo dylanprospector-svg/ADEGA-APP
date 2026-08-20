@@ -60,7 +60,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
                     ? isBest
                       ? 'bg-accent'
                       : 'bg-accent/45 group-hover:bg-accent/75'
-                    : 'bg-white/8',
+                    : 'bg-ink/8',
                 )}
                 style={{ height: `${height}%` }}
               />
@@ -80,7 +80,7 @@ export function RevenueChart({ data }: { data: RevenuePoint[] }) {
       </div>
 
       {/* Linha de base discreta. */}
-      <div className="mt-0 h-px bg-white/10" />
+      <div className="mt-0 h-px bg-ink/12" />
 
       <figcaption className="mt-3 text-xs text-muted-soft">
         Faturamento por dia nos últimos sete dias. Pedidos cancelados não entram na conta.

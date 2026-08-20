@@ -8,26 +8,27 @@ export function cn(...parts: (string | false | null | undefined)[]): string {
 /* Botões                                                                     */
 /* ------------------------------------------------------------------------- */
 
-type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'wine' | 'danger';
+type ButtonVariant = 'primary' | 'outline' | 'ghost' | 'wine' | 'danger' | 'soft';
 type ButtonSize = 'sm' | 'md' | 'lg';
 
 const BUTTON_BASE =
-  'inline-flex items-center justify-center gap-2 rounded-card font-medium tracking-wide transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-45 select-none';
+  'inline-flex items-center justify-center gap-2 rounded-pill font-semibold transition-all duration-300 ease-[var(--ease-out-back)] disabled:cursor-not-allowed disabled:opacity-45 disabled:hover:translate-y-0 select-none';
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-base hover:brightness-110 active:brightness-95 shadow-[0_1px_0_0_rgba(255,255,255,0.18)_inset]',
+    'bg-accent text-surface shadow-glow hover:-translate-y-0.5 hover:brightness-110 active:translate-y-0',
   outline:
-    'border border-accent/45 text-accent hover:bg-accent/10 hover:border-accent/70',
-  ghost: 'text-ink/75 hover:text-ink hover:bg-ink/6',
-  wine: 'bg-wine text-ink hover:brightness-115',
-  danger: 'border border-red-500/45 text-red-300 hover:bg-red-500/12',
+    'border-2 border-accent/35 text-accent hover:border-accent hover:bg-accent/8 hover:-translate-y-0.5',
+  soft: 'bg-accent/12 text-accent hover:bg-accent/20 hover:-translate-y-0.5',
+  ghost: 'text-ink/70 hover:bg-ink/6 hover:text-ink',
+  wine: 'bg-wine text-surface hover:-translate-y-0.5 hover:brightness-115',
+  danger: 'border-2 border-red-300 text-red-600 hover:bg-red-50 hover:border-red-400',
 };
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
-  sm: 'h-8 px-3 text-xs',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-12 px-6 text-[0.9375rem]',
+  sm: 'h-9 px-4 text-xs',
+  md: 'h-11 px-5 text-sm',
+  lg: 'h-13 px-7 text-base',
 };
 
 export function buttonClass(
@@ -52,7 +53,7 @@ export function Button({
 /* ------------------------------------------------------------------------- */
 
 const CONTROL =
-  'w-full rounded-card bg-black/25 border border-hairline px-3 py-2.5 text-sm text-ink placeholder:text-ink/28 transition-colors focus:border-accent/60 focus:bg-black/35 focus:outline-none disabled:opacity-50';
+  'w-full rounded-soft bg-field border-2 border-hairline px-4 py-3 text-sm text-ink placeholder:text-ink/30 transition-all duration-300 focus:border-accent/60 focus:bg-surface focus:outline-none disabled:opacity-50';
 
 export function Input({ className, ...props }: ComponentProps<'input'>) {
   return <input className={cn(CONTROL, className)} {...props} />;
@@ -63,12 +64,7 @@ export function Textarea({ className, ...props }: ComponentProps<'textarea'>) {
 }
 
 export function Select({ className, ...props }: ComponentProps<'select'>) {
-  return (
-    <select
-      className={cn(CONTROL, 'appearance-none bg-surface pr-8', className)}
-      {...props}
-    />
-  );
+  return <select className={cn(CONTROL, 'cursor-pointer appearance-none pr-9', className)} {...props} />;
 }
 
 export function Field({
@@ -88,13 +84,13 @@ export function Field({
 }) {
   return (
     <label className={cn('block', className)}>
-      <span className="mb-1.5 flex items-baseline gap-1.5 text-xs font-medium tracking-wide text-ink/70 uppercase">
+      <span className="mb-2 flex items-baseline gap-1.5 text-xs font-bold tracking-wide text-ink/75 uppercase">
         {label}
         {required ? <span className="text-accent">*</span> : null}
       </span>
       {children}
-      {hint && !error ? <span className="mt-1 block text-xs text-muted-soft">{hint}</span> : null}
-      {error ? <span className="mt-1 block text-xs text-red-300">{error}</span> : null}
+      {hint && !error ? <span className="mt-1.5 block text-xs text-muted-soft">{hint}</span> : null}
+      {error ? <span className="mt-1.5 block text-xs font-medium text-red-600">{error}</span> : null}
     </label>
   );
 }
@@ -104,10 +100,10 @@ export function Checkbox({ className, ...props }: ComponentProps<'input'>) {
     <input
       type="checkbox"
       className={cn(
-        'size-4 shrink-0 cursor-pointer appearance-none rounded-[3px] border border-accent/45 bg-black/30 transition-colors',
+        'size-5 shrink-0 cursor-pointer appearance-none rounded-md border-2 border-accent/35 bg-surface transition-all duration-200',
         'checked:border-accent checked:bg-accent',
-        'checked:after:block checked:after:h-full checked:after:w-full checked:after:bg-base',
-        'checked:after:[mask:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'3.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>")_center/78%_no-repeat]',
+        'checked:after:block checked:after:h-full checked:after:w-full checked:after:bg-white',
+        'checked:after:[mask:url("data:image/svg+xml;utf8,<svg xmlns=\'http://www.w3.org/2000/svg\' viewBox=\'0 0 24 24\' fill=\'none\' stroke=\'black\' stroke-width=\'3.5\' stroke-linecap=\'round\' stroke-linejoin=\'round\'><polyline points=\'20 6 9 17 4 12\'/></svg>")_center/72%_no-repeat]',
         className,
       )}
       {...props}
@@ -128,10 +124,10 @@ export function Toggle({
   hint?: string;
 }) {
   return (
-    <label className="flex cursor-pointer items-start gap-3 py-2">
+    <label className="flex cursor-pointer items-start gap-3 rounded-soft px-2 py-2.5 transition-colors hover:bg-ink/4">
       <Checkbox name={name} defaultChecked={defaultChecked} className="mt-0.5" />
       <span>
-        <span className="block text-sm text-ink">{label}</span>
+        <span className="block text-sm font-medium text-ink">{label}</span>
         {hint ? <span className="block text-xs text-muted-soft">{hint}</span> : null}
       </span>
     </label>
@@ -149,12 +145,12 @@ export function Card({ className, ...props }: ComponentProps<'div'>) {
 type Tone = 'accent' | 'wine' | 'neutral' | 'positive' | 'warning' | 'danger';
 
 const TONES: Record<Tone, string> = {
-  accent: 'border-accent/40 bg-accent/12 text-accent',
-  wine: 'border-wine/60 bg-wine/25 text-ink',
-  neutral: 'border-hairline bg-ink/6 text-ink/70',
-  positive: 'border-emerald-500/35 bg-emerald-500/12 text-emerald-300',
-  warning: 'border-amber-500/35 bg-amber-500/12 text-amber-300',
-  danger: 'border-red-500/35 bg-red-500/12 text-red-300',
+  accent: 'bg-accent/12 text-accent',
+  wine: 'bg-wine/12 text-wine',
+  neutral: 'bg-ink/8 text-ink/70',
+  positive: 'bg-emerald-100 text-emerald-800',
+  warning: 'bg-amber-100 text-amber-800',
+  danger: 'bg-red-100 text-red-700',
 };
 
 export function Badge({
@@ -169,7 +165,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        'inline-flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-[0.6875rem] font-medium tracking-wide uppercase',
+        'inline-flex items-center gap-1.5 rounded-pill px-3 py-1 text-[0.6875rem] font-bold tracking-wide uppercase',
         TONES[tone],
         className,
       )}
@@ -192,11 +188,7 @@ export function Notice({
 }) {
   return (
     <div
-      className={cn(
-        'flex items-start gap-3 rounded-card border px-4 py-3 text-sm',
-        TONES[tone],
-        className,
-      )}
+      className={cn('flex items-start gap-3 rounded-card px-4 py-3.5 text-sm', TONES[tone], className)}
     >
       {icon ? <span className="mt-0.5 shrink-0">{icon}</span> : null}
       <div className="min-w-0 flex-1 leading-relaxed">{children}</div>
@@ -216,9 +208,13 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center gap-3 rounded-card border border-dashed border-hairline px-6 py-14 text-center">
-      {icon ? <span className="text-accent/55">{icon}</span> : null}
-      <h3 className="font-display text-xl text-ink">{title}</h3>
+    <div className="flex flex-col items-center justify-center gap-3 rounded-card border-2 border-dashed border-hairline bg-surface/60 px-6 py-16 text-center">
+      {icon ? (
+        <span className="flex size-16 items-center justify-center rounded-full bg-accent/10 text-accent">
+          {icon}
+        </span>
+      ) : null}
+      <h3 className="mt-1 font-display text-2xl text-ink">{title}</h3>
       {description ? (
         <p className="max-w-md text-sm leading-relaxed text-muted">{description}</p>
       ) : null}
@@ -227,7 +223,7 @@ export function EmptyState({
   );
 }
 
-/** Cabeçalho de seção do site público, com filete dourado. */
+/** Cabeçalho de seção do site público. */
 export function SectionHeading({
   eyebrow,
   title,
@@ -241,11 +237,10 @@ export function SectionHeading({
 }) {
   return (
     <header className={cn('max-w-2xl', align === 'center' && 'mx-auto text-center')}>
-      {eyebrow ? <p className="eyebrow mb-3">{eyebrow}</p> : null}
-      <h2 className="font-display text-3xl leading-tight text-balance sm:text-4xl">{title}</h2>
-      <div className={cn('rule-gold mt-5 w-24', align === 'center' && 'mx-auto')} />
+      {eyebrow ? <p className="eyebrow-pill mb-5">{eyebrow}</p> : null}
+      <h2 className="font-display text-4xl leading-[1.08] text-balance sm:text-5xl">{title}</h2>
       {description ? (
-        <p className="mt-5 text-sm leading-relaxed text-muted sm:text-base">{description}</p>
+        <p className="mt-5 text-base leading-relaxed text-muted">{description}</p>
       ) : null}
     </header>
   );
@@ -262,12 +257,15 @@ export function PageHeading({
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 className="font-display text-2xl leading-tight sm:text-3xl">{title}</h1>
-        {description ? <p className="mt-1 text-sm text-muted">{description}</p> : null}
+    <header className="mb-7 flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
+      <div className="min-w-0">
+        <h1 className="font-display text-3xl leading-tight sm:text-4xl">{title}</h1>
+        {description ? <p className="mt-1.5 text-sm text-muted">{description}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2">{actions}</div> : null}
+      {/* No celular as ações ganham a linha inteira, em vez de espremer o título. */}
+      {actions ? (
+        <div className="flex flex-wrap items-center gap-2 max-sm:[&>*]:flex-1">{actions}</div>
+      ) : null}
     </header>
   );
 }

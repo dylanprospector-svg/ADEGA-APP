@@ -1,6 +1,6 @@
 'use client';
 
-import { ShieldCheck, Ban } from 'lucide-react';
+import { Ban, ShieldCheck } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { Button } from './ui';
 
@@ -37,8 +37,7 @@ export function AgeGate({
   }, []);
 
   useEffect(() => {
-    const blocking = phase === 'checking' || phase === 'asking' || phase === 'denied';
-    if (!blocking) return;
+    if (phase === 'granted') return;
     const previous = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => {
@@ -59,82 +58,72 @@ export function AgeGate({
 
   return (
     <div
-      className="fixed inset-0 z-200 flex items-center justify-center bg-base px-5 py-10"
+      className="fixed inset-0 z-200 flex items-center justify-center overflow-y-auto bg-base px-5 py-10"
       role={phase === 'asking' ? 'dialog' : undefined}
       aria-modal={phase === 'asking' ? true : undefined}
       aria-labelledby="age-gate-title"
     >
-      {/* Brilho quente ao fundo — a cortina não é uma tela morta. */}
-      <div
-        aria-hidden="true"
-        className="animate-pour pointer-events-none absolute top-1/2 left-1/2 size-[38rem] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/9 blur-[110px]"
-      />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+        <span className="blob animate-blob top-[-12%] left-[-6%] size-[30rem] bg-accent/25" />
+        <span className="blob animate-blob-slow right-[-8%] bottom-[-18%] size-[26rem] bg-amber-300/35" />
+      </div>
 
       {phase === 'checking' ? (
-        <p className="relative font-display text-2xl tracking-[0.3em] text-accent/70 uppercase">
-          {storeName}
-        </p>
+        <p className="relative font-display text-3xl font-bold text-accent">{storeName}</p>
       ) : null}
 
       {phase === 'asking' ? (
-        <div className="surface-panel relative w-full max-w-lg rounded-card border-accent/22 p-7 text-center shadow-2xl shadow-black/60 sm:p-9">
-          <p className="eyebrow">{storeName}</p>
+        <div className="relative w-full max-w-lg rounded-[2rem] bg-surface p-8 text-center shadow-lift sm:p-10">
+          <p className="eyebrow-pill">{storeName}</p>
 
-          <div className="mx-auto mt-6 flex size-14 items-center justify-center rounded-full border border-accent/35 text-accent">
-            <ShieldCheck size={24} strokeWidth={1.25} />
+          <div className="mx-auto mt-7 flex size-16 items-center justify-center rounded-full bg-accent text-surface shadow-glow">
+            <ShieldCheck size={28} strokeWidth={2.25} />
           </div>
 
-          <h2 id="age-gate-title" className="mt-6 font-display text-3xl leading-tight text-balance">
+          <h2 id="age-gate-title" className="mt-7 font-display text-4xl leading-[1.08] text-balance">
             Você tem 18 anos ou mais?
           </h2>
 
-          <div className="rule-gold mx-auto mt-6 w-20" />
-
-          <p className="mt-6 text-sm leading-relaxed text-muted">
-            Este site comercializa bebidas alcoólicas. Para continuar, confirme que você é
-            maior de idade.
+          <p className="mt-5 text-base leading-relaxed text-muted">
+            Este site comercializa bebidas alcoólicas. Para continuar, confirme que você é maior de
+            idade.
           </p>
 
-          <div className="mt-7 flex flex-col gap-2.5 sm:flex-row">
-            <Button size="lg" className="flex-1" onClick={confirm}>
+          <div className="mt-8 flex flex-col gap-2.5 sm:flex-row">
+            <Button size="lg" className="sheen flex-1" onClick={confirm}>
               Sim, tenho 18 anos ou mais
             </Button>
-            <Button
-              variant="outline"
-              size="lg"
-              className="flex-1"
-              onClick={() => setPhase('denied')}
-            >
+            <Button variant="ghost" size="lg" className="flex-1" onClick={() => setPhase('denied')}>
               Não
             </Button>
           </div>
 
-          <p className="mt-7 border-t border-hairline pt-5 text-xs leading-relaxed text-muted-soft">
-            {responsibleNotice} Não vendemos álcool para menores de idade. A entrega está
-            sujeita à apresentação de documento de identificação com foto.
+          <p className="mt-8 border-t border-hairline pt-6 text-xs leading-relaxed text-muted-soft">
+            {responsibleNotice} Não vendemos álcool para menores de idade. A entrega está sujeita à
+            apresentação de documento de identificação com foto.
           </p>
         </div>
       ) : null}
 
       {phase === 'denied' ? (
-        <div className="surface-panel relative w-full max-w-lg rounded-card border-wine/45 p-7 text-center sm:p-9">
-          <div className="mx-auto flex size-14 items-center justify-center rounded-full border border-wine/60 text-ink/70">
-            <Ban size={24} strokeWidth={1.25} />
+        <div className="relative w-full max-w-lg rounded-[2rem] bg-surface p-8 text-center shadow-lift sm:p-10">
+          <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-wine/12 text-wine">
+            <Ban size={28} strokeWidth={2.25} />
           </div>
 
-          <h2 className="mt-6 font-display text-2xl leading-tight text-balance">
+          <h2 className="mt-7 font-display text-3xl leading-tight text-balance">
             Acesso restrito a maiores de 18 anos
           </h2>
 
-          <p className="mt-5 text-sm leading-relaxed text-muted">
-            A venda de bebidas alcoólicas para menores de 18 anos é proibida por lei.
-            Agradecemos a sua honestidade.
+          <p className="mt-5 text-base leading-relaxed text-muted">
+            A venda de bebidas alcoólicas para menores de 18 anos é proibida por lei. Agradecemos a
+            sua honestidade.
           </p>
 
           <button
             type="button"
             onClick={() => setPhase('asking')}
-            className="mt-7 text-xs tracking-wide text-accent/70 underline underline-offset-4 transition-colors hover:text-accent"
+            className="mt-8 text-sm font-semibold text-accent underline underline-offset-4 transition-opacity hover:opacity-70"
           >
             Responder novamente
           </button>

@@ -110,7 +110,7 @@ export default async function OrderDetailPage({
 
           <section className="py-5">
             <p className="eyebrow mb-3">Itens</p>
-            <ul className="divide-y divide-white/6">
+            <ul className="divide-y divide-ink/8">
               {order.items.map((item) => (
                 <li key={item.id} className="flex justify-between gap-4 py-2.5 first:pt-0">
                   <div className="min-w-0">
